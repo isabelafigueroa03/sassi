@@ -1,0 +1,2242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SASSI · Beauty with attitude. | Tienda Online Oficial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      margin: 0;
+      background-color: #FFFBF5;
+      color: #1E1B18;
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    }
+    .font-sassi-display {
+      font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+    }
+    .glossy-pill {
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.75),
+                  inset 0 -3px 6px rgba(30, 27, 24, 0.14),
+                  0 8px 20px -4px rgba(30, 27, 24, 0.18);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+    }
+    .glossy-pill:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.85),
+                  inset 0 -3px 6px rgba(30, 27, 24, 0.16),
+                  0 12px 24px -4px rgba(30, 27, 24, 0.24);
+    }
+    .glossy-card {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 14px 34px -10px rgba(30, 27, 24, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+    }
+    .gold-hairline {
+      border-color: rgba(212, 175, 55, 0.42);
+    }
+    @keyframes floatBlob {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    .animate-float-slow {
+      animation: floatBlob 6s ease-in-out infinite;
+    }
+    .animate-float-delayed {
+      animation: floatBlob 7.5s ease-in-out 1.5s infinite;
+    }
+    @keyframes sassiMarquee {
+      0% { transform: translate3d(0%, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+    .sassi-marquee-track {
+      display: flex;
+      width: max-content;
+      animation: sassiMarquee 26s linear infinite;
+    }
+    .sassi-marquee-wrapper:hover .sassi-marquee-track {
+      animation-play-state: paused;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    /* Minimal crisp SVG icon helper so the standalone HTML has zero external build dependencies */
+    const Icon = ({ name, className = "w-5 h-5" }) => {
+      const icons = {
+        bag: <><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></>,
+        search: <><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></>,
+        user: <><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></>,
+        menu: <><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></>,
+        x: <><path d="M18 6 6 18"/><path d="m6 6 12 12"/></>,
+        sparkles: <><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></>,
+        chevronRight: <path d="m9 18 6-6-6-6"/>,
+        plus: <><path d="M5 12h14"/><path d="M12 5v14"/></>,
+        minus: <path d="M5 12h14"/>,
+        trash: <><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></>,
+        check: <><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></>,
+        alert: <><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></>,
+        shield: <><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></>,
+        truck: <><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></>,
+        card: <><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></>,
+        chat: <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>,
+        instagram: <><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></>,
+        settings: <><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></>,
+        arrowRight: <><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></>,
+        play: <polygon points="6 3 20 12 6 21 6 3"/>,
+        mail: <><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></>,
+        sliders: <><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></>
+      };
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+          {icons[name]}
+        </svg>
+      );
+    };
+
+    const PALETTE = {
+      tacha: '#D6D35F',
+      sycamore: '#898E46',
+      deepSea: '#008471',
+      crail: '#C45F3F',
+      yourPink: '#FFC0C0',
+      seagull: '#80B0E8',
+      saffron: '#F4D242',
+      prelude: '#D1CAEA',
+      illusion: '#F29CC3',
+      cream: '#FFFBF5',
+      charcoal: '#1E1B18',
+      goldAccent: '#D4AF37'
+    };
+
+    const COLOMBIA_SHIPPING_ZONES = [
+      { department: 'Bogotá D.C.', rate: 10000, freeThreshold: 140000, eta: '1 - 2 días hábiles' },
+      { department: 'Antioquia (Medellín y área metropolitana)', rate: 12000, freeThreshold: 140000, eta: '2 - 3 días hábiles' },
+      { department: 'Valle del Cauca (Cali y alrededores)', rate: 13000, freeThreshold: 150000, eta: '2 - 3 días hábiles' },
+      { department: 'Santander (Bucaramanga / Floridablanca)', rate: 12000, freeThreshold: 140000, eta: '2 - 3 días hábiles' },
+      { department: 'Atlántico / Bolívar (Costa Caribe)', rate: 15000, freeThreshold: 160000, eta: '3 - 4 días hábiles' },
+      { department: 'Cundinamarca', rate: 11000, freeThreshold: 140000, eta: '1 - 2 días hábiles' },
+      { department: 'Eje Cafetero (Risaralda, Caldas, Quindío)', rate: 13000, freeThreshold: 150000, eta: '2 - 3 días hábiles' },
+      { department: 'Otros Departamentos de Colombia', rate: 18000, freeThreshold: 180000, eta: '3 - 6 días hábiles' }
+    ];
+
+    const DEFAULT_STORE_CONFIG = {
+      topBannerText: 'Your beauty, your rules. Welcome to SASSI! · Envío gratis por compras superiores a $140.000 COP',
+      whatsappNumber: '',
+      whatsappLabel: 'Canal de WhatsApp oficial pendiente de configurar en Admin',
+      email: '',
+      emailLabel: 'Correo oficial pendiente de configurar en Admin',
+      instagramHandle: '',
+      tiktokHandle: '',
+      paymentGatewayName: 'Wompi / Mercado Pago Colombia',
+      paymentGatewayConnected: false,
+      discountCodes: {
+        SASSI10: { percent: 10, label: '10% OFF Bienvenida' },
+        GLOW15: { percent: 15, label: '15% OFF Comunidad SASSI ' }
+      },
+      customLogoUrl: null
+    };
+
+    const SassiLogo = ({ size = 'md', showTagline = true, customLogoUrl = null, onClick }) => {
+      const dimensions = {
+        sm: { width: 132, height: 64 },
+        md: { width: 168, height: 82 },
+        lg: { width: 256, height: 124 },
+        hero: { width: 320, height: 156 }
+      }[size] || { width: 148, height: 72 };
+
+      const uid = useMemo(() => Math.random().toString(36).substring(2, 8), []);
+
+      if (customLogoUrl) {
+        return (
+          <div
+            onClick={onClick}
+            className={`inline-flex items-center justify-center select-none overflow-hidden rounded-2xl shadow-md border border-white/60 ${
+              onClick ? 'cursor-pointer group' : ''
+            }`}
+            style={{ width: dimensions.width, height: dimensions.height }}
+            aria-label="SASSI - Beauty with attitude."
+          >
+            <img
+              src={customLogoUrl}
+              alt="SASSI - Beauty with attitude."
+              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+          </div>
+        );
+      }
+
+      return (
+        <div
+          onClick={onClick}
+          className={`inline-flex flex-col items-center select-none ${onClick ? 'cursor-pointer group' : ''}`}
+          aria-label="SASSI - Beauty with attitude."
+        >
+          <svg
+            width={dimensions.width}
+            height={dimensions.height}
+            viewBox="0 0 360 176"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="rounded-2xl shadow-md border border-white/70 transition-transform duration-300 group-hover:scale-105 overflow-hidden"
+          >
+            <defs>
+              <clipPath id={`logoFrame-${uid}`}>
+                <rect x="0" y="0" width="360" height="176" rx="26" />
+              </clipPath>
+              <radialGradient id={`waveIllusion-${uid}`} cx="50%" cy="48%" r="70%">
+                <stop offset="0%" stopColor="#F7B0D0" />
+                <stop offset="65%" stopColor="#F29CC3" />
+                <stop offset="100%" stopColor="#E17FB0" />
+              </radialGradient>
+              <radialGradient id={`waveSaffron-${uid}`} cx="35%" cy="30%" r="75%">
+                <stop offset="0%" stopColor="#FFE57F" />
+                <stop offset="50%" stopColor="#F4D242" />
+                <stop offset="100%" stopColor="#D6B122" />
+              </radialGradient>
+              <radialGradient id={`waveSycamore-${uid}`} cx="65%" cy="30%" r="75%">
+                <stop offset="0%" stopColor="#ACB263" />
+                <stop offset="55%" stopColor="#898E46" />
+                <stop offset="100%" stopColor="#6B7032" />
+              </radialGradient>
+              <radialGradient id={`wavePrelude-${uid}`} cx="35%" cy="70%" r="75%">
+                <stop offset="0%" stopColor="#EBE6FA" />
+                <stop offset="55%" stopColor="#D1CAEA" />
+                <stop offset="100%" stopColor="#B0A5D8" />
+              </radialGradient>
+              <radialGradient id={`waveSeagull-${uid}`} cx="70%" cy="70%" r="75%">
+                <stop offset="0%" stopColor="#B0D2F7" />
+                <stop offset="55%" stopColor="#80B0E8" />
+                <stop offset="100%" stopColor="#5C8EC9" />
+              </radialGradient>
+              <linearGradient id={`sassiCream-${uid}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#FFFFFF" />
+                <stop offset="30%" stopColor="#FFF6EB" />
+                <stop offset="78%" stopColor="#F1E1CE" />
+                <stop offset="100%" stopColor="#D9C3AC" />
+              </linearGradient>
+              <filter id={`sassi3D-${uid}`} x="-15%" y="-15%" width="130%" height="140%">
+                <feDropShadow dx="0" dy="5" stdDeviation="4" floodColor="#7A3656" floodOpacity="0.34" />
+                <feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur" />
+                <feSpecularLighting in="blur" surfaceScale="5.5" specularConstant="0.9" specularExponent="30" lightingColor="#FFFFFF" result="specOut">
+                  <fePointLight x="150" y="-35" z="165" />
+                </feSpecularLighting>
+                <feComposite in="specOut" in2="SourceAlpha" operator="in" result="specOut" />
+                <feComposite in="SourceGraphic" in2="specOut" operator="arithmetic" k1="0" k2="1" k3="0.7" k4="0" />
+              </filter>
+              <filter id={`blobShadow-${uid}`} x="-15%" y="-15%" width="130%" height="130%">
+                <feDropShadow dx="0" dy="3" stdDeviation="4" floodColor="#5A2842" floodOpacity="0.25" />
+              </filter>
+            </defs>
+
+            <g clipPath={`url(#logoFrame-${uid})`}>
+              <rect x="0" y="0" width="360" height="176" fill={`url(#waveIllusion-${uid})`} />
+              <g filter={`url(#blobShadow-${uid})`}>
+                <path d="M -15 -15 L 145 -15 C 155 25, 130 58, 82 56 C 36 54, 24 84, -15 105 Z" fill={`url(#waveSaffron-${uid})`} />
+                <path d="M 10 82 C 35 60, 68 48, 108 46" stroke="#FFFFFF" strokeWidth="4.5" strokeLinecap="round" opacity="0.7" />
+              </g>
+              <g filter={`url(#blobShadow-${uid})`}>
+                <path d="M 245 -15 L 375 -15 L 375 95 C 342 66, 315 55, 272 52 C 232 49, 226 16, 245 -15 Z" fill={`url(#waveSycamore-${uid})`} />
+                <path d="M 258 24 C 276 38, 306 42, 336 44" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" opacity="0.65" />
+              </g>
+              <g filter={`url(#blobShadow-${uid})`}>
+                <path d="M -15 108 C 38 112, 85 128, 128 152 C 148 163, 158 175, 165 190 L -15 190 Z" fill={`url(#wavePrelude-${uid})`} />
+                <path d="M 14 124 C 52 130, 86 144, 118 162" stroke="#FFFFFF" strokeWidth="4.5" strokeLinecap="round" opacity="0.75" />
+              </g>
+              <g filter={`url(#blobShadow-${uid})`}>
+                <path d="M 205 190 C 232 154, 268 124, 318 118 C 344 115, 362 120, 375 126 L 375 190 Z" fill={`url(#waveSeagull-${uid})`} />
+                <path d="M 234 166 C 258 142, 288 130, 326 128" stroke="#FFFFFF" strokeWidth="4.5" strokeLinecap="round" opacity="0.72" />
+              </g>
+              <g filter={`url(#sassi3D-${uid})`} transform="translate(0, 14)">
+                <path d="M 88 33 C 72 28, 43 32, 43 49 C 43 65, 88 59, 88 76 C 88 92, 48 93, 40 79" stroke={`url(#sassiCream-${uid})`} strokeWidth="23.5" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M 150 56 C 148 39, 113 38, 110 61 C 107 83, 145 86, 151 66 L 152 46 L 154 78 C 155 86, 166 86, 173 79" stroke={`url(#sassiCream-${uid})`} strokeWidth="22.5" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M 218 42 C 204 36, 178 40, 178 54 C 178 67, 218 63, 218 77 C 218 90, 184 91, 175 79" stroke={`url(#sassiCream-${uid})`} strokeWidth="22" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M 275 42 C 261 36, 236 40, 236 54 C 236 67, 275 63, 275 77 C 275 90, 242 91, 233 79" stroke={`url(#sassiCream-${uid})`} strokeWidth="22" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M 304 49 L 306 81" stroke={`url(#sassiCream-${uid})`} strokeWidth="22.5" strokeLinecap="round" />
+                <circle cx="303" cy="21" r="13" fill={`url(#sassiCream-${uid})`} />
+                <path d="M 55 38 C 66 34, 78 35, 83 37" stroke="#FFFFFF" strokeWidth="3.8" strokeLinecap="round" opacity="0.9" />
+                <path d="M 122 44 C 131 41, 140 43, 144 47" stroke="#FFFFFF" strokeWidth="3.8" strokeLinecap="round" opacity="0.9" />
+                <path d="M 188 44 C 197 41, 206 42, 211 45" stroke="#FFFFFF" strokeWidth="3.8" strokeLinecap="round" opacity="0.9" />
+                <path d="M 246 44 C 255 41, 264 42, 269 45" stroke="#FFFFFF" strokeWidth="3.8" strokeLinecap="round" opacity="0.9" />
+                <circle cx="299" cy="17" r="3.8" fill="#FFFFFF" opacity="0.92" />
+              </g>
+              {showTagline && (
+                <text x="180" y="144" textAnchor="middle" fill="#FFFFFF" style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif", fontSize: '19px', fontWeight: 600, letterSpacing: '0.07em', filter: 'drop-shadow(0px 1px 2px rgba(90, 40, 66, 0.35))' }}>
+                  beauty with attitude.
+                </text>
+              )}
+            </g>
+          </svg>
+        </div>
+      );
+    };
+
+    const GlossyProductRender = ({ shape, bodyColor, capColor, accentColor, label, subLabel, className = 'w-44 h-44' }) => {
+      const uid = useMemo(() => Math.random().toString(36).substring(2, 9), []);
+      return (
+        <svg viewBox="0 0 220 220" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id={`bodyGrad-${uid}`} cx="32%" cy="28%" r="72%">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.65" />
+              <stop offset="28%" stopColor={bodyColor} stopOpacity="1" />
+              <stop offset="88%" stopColor={bodyColor} stopOpacity="1" />
+              <stop offset="100%" stopColor="#1E1B18" stopOpacity="0.28" />
+            </radialGradient>
+            <radialGradient id={`capGrad-${uid}`} cx="30%" cy="25%" r="70%">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.75" />
+              <stop offset="30%" stopColor={capColor} stopOpacity="1" />
+              <stop offset="100%" stopColor="#1E1B18" stopOpacity="0.3" />
+            </radialGradient>
+            <filter id={`shadow-${uid}`} x="-20%" y="-10%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="10" stdDeviation="8" floodColor="#1E1B18" floodOpacity="0.18" />
+            </filter>
+          </defs>
+          <ellipse cx="110" cy="198" rx="58" ry="10" fill="#1E1B18" fillOpacity="0.12" />
+          <g filter={`url(#shadow-${uid})`}>
+            {shape === 'tube' && (
+              <>
+                <path d="M72 155 H148 L142 184 C142 190 78 190 78 184 L72 155 Z" fill={`url(#capGrad-${uid})`} />
+                <path d="M58 34 C58 28 162 28 162 34 L152 156 C152 162 68 162 68 156 L58 34 Z" fill={`url(#bodyGrad-${uid})`} />
+                <rect x="57" y="26" width="106" height="10" rx="4" fill={bodyColor} />
+                <path d="M72 44 C70 85 73 125 76 146" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" opacity="0.55" />
+              </>
+            )}
+            {shape === 'dropper' && (
+              <>
+                <rect x="66" y="76" width="88" height="114" rx="34" fill={`url(#bodyGrad-${uid})`} />
+                <rect x="82" y="54" width="56" height="28" rx="12" fill={`url(#capGrad-${uid})`} />
+                <path d="M97 56 V28 C97 17 123 17 123 28 V56 Z" fill="#FFF7ED" />
+                <path d="M80 92 C78 122 78 152 81 174" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" opacity="0.55" />
+              </>
+            )}
+            {shape === 'jar' && (
+              <>
+                <rect x="44" y="88" width="132" height="98" rx="44" fill={`url(#bodyGrad-${uid})`} />
+                <ellipse cx="110" cy="74" rx="64" ry="30" fill={`url(#capGrad-${uid})`} />
+                <path d="M64 64 C84 52 134 52 154 63" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" opacity="0.65" />
+                <path d="M60 112 C57 132 59 152 64 166" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" opacity="0.5" />
+              </>
+            )}
+            {shape === 'bottle' && (
+              <>
+                <rect x="62" y="66" width="96" height="124" rx="40" fill={`url(#bodyGrad-${uid})`} />
+                <ellipse cx="110" cy="46" rx="42" ry="26" fill={`url(#capGrad-${uid})`} />
+                <path d="M82 36 C96 28 122 28 136 35" stroke="#FFFFFF" strokeWidth="5.5" strokeLinecap="round" opacity="0.65" />
+                <path d="M76 86 C74 122 75 154 79 174" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" opacity="0.55" />
+              </>
+            )}
+            {shape === 'gloss' && (
+              <>
+                <rect x="82" y="84" width="56" height="106" rx="22" fill={`url(#bodyGrad-${uid})`} />
+                <rect x="88" y="92" width="44" height="90" rx="16" fill={accentColor || bodyColor} opacity="0.7" />
+                <rect x="80" y="26" width="60" height="62" rx="28" fill={`url(#capGrad-${uid})`} />
+                <path d="M92 38 V72" stroke="#FFFFFF" strokeWidth="5.5" strokeLinecap="round" opacity="0.65" />
+                <path d="M92 102 V174" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" opacity="0.55" />
+              </>
+            )}
+            {shape === 'wand' && (
+              <g transform="rotate(-14 110 110)">
+                <rect x="24" y="86" width="136" height="48" rx="24" fill={`url(#bodyGrad-${uid})`} />
+                <circle cx="174" cy="110" r="26" fill={`url(#capGrad-${uid})`} />
+                <path d="M40 96 H138" stroke="#FFFFFF" strokeWidth="5.5" strokeLinecap="round" opacity="0.6" />
+                <path d="M162 96 C168 91 178 91 184 95" stroke="#FFFFFF" strokeWidth="4.5" strokeLinecap="round" opacity="0.65" />
+              </g>
+            )}
+            {shape === 'compact' && (
+              <>
+                <ellipse cx="110" cy="144" rx="68" ry="36" fill={`url(#capGrad-${uid})`} />
+                <ellipse cx="110" cy="142" rx="54" ry="26" fill={accentColor || '#E85D95'} />
+                <ellipse cx="110" cy="84" rx="64" ry="34" fill={`url(#bodyGrad-${uid})`} />
+                <path d="M68 72 C92 58 130 58 152 72" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" opacity="0.65" />
+              </>
+            )}
+            {shape === 'brush' && (
+              <g transform="rotate(-22 110 110)">
+                <path d="M22 86 C12 96 12 124 22 134 L66 124 V96 L22 86 Z" fill="#F6E5CE" />
+                <rect x="64" y="93" width="44" height="34" rx="6" fill={`url(#capGrad-${uid})`} />
+                <rect x="106" y="95" width="94" height="30" rx="15" fill={`url(#bodyGrad-${uid})`} />
+                <path d="M116 102 H188" stroke="#FFFFFF" strokeWidth="4.5" strokeLinecap="round" opacity="0.55" />
+              </g>
+            )}
+          </g>
+          <g transform="translate(110, 128)">
+            <text x="0" y="0" textAnchor="middle" fill="#FFFDF9" style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif", fontWeight: 700, fontSize: shape === 'gloss' || shape === 'brush' ? '15px' : '21px', letterSpacing: '-0.02em', filter: 'drop-shadow(0px 1.5px 1.5px rgba(30,27,24,0.28))' }}>
+              sassi
+            </text>
+            {label && shape !== 'brush' && shape !== 'compact' && (
+              <text x="0" y="16" textAnchor="middle" fill="#FFFDF9" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 700, fontSize: '6.5px', letterSpacing: '0.08em' }}>
+                {label.toUpperCase()}
+              </text>
+            )}
+            {subLabel && shape !== 'brush' && shape !== 'compact' && (
+              <text x="0" y="26" textAnchor="middle" fill="#FFFDF9" opacity="0.88" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 600, fontSize: '5.5px' }}>
+                {subLabel}
+              </text>
+            )}
+          </g>
+        </svg>
+      );
+    };
+
+    const INITIAL_PRODUCTS = [
+      {
+        id: 'sassi-skin-cleanser',
+        name: 'Glow Face Cleanser',
+        category: 'SKIN',
+        subcategory: 'Limpiadores faciales',
+        badge: 'VISUAL COLLECTION · DESTACADO',
+        isSampleData: false,
+        shortDesc: 'Limpiador facial suave de textura gel-crema con empaque glossy Seagull & Illusion.',
+        description: 'Formulado dentro del universo SASSI SKIN para limpiar sin resecar y dejar un acabado luminoso y fresco. Información técnica detallada pendiente de carga oficial.',
+        benefits: ['Limpieza gentil de uso diario ', 'Sensación fresca sin tirantez ', 'Empaque ergonómico con acabado glossy'],
+        ingredients: 'Listado INCI oficial pendiente de confirmación por laboratorio.',
+        howToUse: 'Aplicar sobre el rostro húmedo, masajear suavemente con movimientos circulares y enjuagar con agua tibia. ',
+        variants: [
+          { id: 'v1', label: '100 ml / 3.4 fl. oz. (Empaque Colección)', price: 58000, stock: 24 },
+          { id: 'v2', label: '200 ml / 6.7 fl. oz. ', price: 89000, stock: 12 }
+        ],
+        shades: [],
+        visual: { shape: 'tube', bodyColor: PALETTE.seagull, capColor: PALETTE.illusion, label: 'GLOW FACE CLEANSER', subLabel: '100 ml e 3.4 fl. oz.' }
+      },
+      {
+        id: 'sassi-skin-serum',
+        name: 'Radiance Serum',
+        category: 'SKIN',
+        subcategory: 'Sérums',
+        badge: 'VISUAL COLLECTION · MÁS VENDIDO',
+        isSampleData: false,
+        shortDesc: 'Sérum iluminador en gotero glossy verde Sycamore con tapa terracota Crail.',
+        description: 'Concentrado facial diseñado para aportar luminosidad inmediata y textura jugosa. Ficha técnica completa editable desde el panel administrativo.',
+        benefits: ['Efecto glow natural inmediato ', 'Textura ligera de rápida absorción ', 'Gotero de precisión de 20 ml'],
+        ingredients: 'Listado INCI oficial pendiente de confirmación.',
+        howToUse: 'Aplicar 3 a 4 gotas sobre piel limpia antes de la crema hidratante. ',
+        variants: [
+          { id: 'v1', label: '20 ml / 1.0 fl. oz. (Empaque Colección)', price: 74000, stock: 19 },
+          { id: 'v2', label: '30 ml / 1.0 fl. oz. ', price: 96000, stock: 8 }
+        ],
+        shades: [],
+        visual: { shape: 'dropper', bodyColor: PALETTE.sycamore, capColor: PALETTE.crail, label: 'RADIANCE SERUM', subLabel: '20 ml e 1.0 fl. oz.' }
+      },
+      {
+        id: 'sassi-skin-mask',
+        name: 'Overnight Mask',
+        category: 'SKIN',
+        subcategory: 'Mascarillas',
+        badge: 'VISUAL COLLECTION',
+        isSampleData: false,
+        shortDesc: 'Mascarilla nocturna reparadora en tarro glossy azul Seagull y tapa rosa Illusion.',
+        description: 'Tratamiento nocturno pensado para despertar con la piel suave, hidratada y radiante. Precios e ingredientes sujetos a actualización oficial.',
+        benefits: ['Hidratación profunda durante el descanso ', 'Textura envolvente no comedogénica '],
+        ingredients: 'Listado INCI oficial pendiente de confirmación.',
+        howToUse: 'Aplicar una capa uniforme como último paso de la rutina nocturna. ',
+        variants: [
+          { id: 'v1', label: '50 ml / 1.7 fl. oz. (Empaque Colección)', price: 78000, stock: 15 },
+          { id: 'v2', label: '15 ml Mini Travel ', price: 36000, stock: 22 }
+        ],
+        shades: [],
+        visual: { shape: 'jar', bodyColor: PALETTE.seagull, capColor: PALETTE.illusion, label: 'OVERNIGHT MASK', subLabel: '50 ml e 1.7 fl. oz.' }
+      },
+      {
+        id: 'sassi-skin-cream',
+        name: 'Bouncy Cream',
+        category: 'SKIN',
+        subcategory: 'Hidratantes',
+        badge: 'VISUAL COLLECTION · TOP RATED',
+        isSampleData: false,
+        shortDesc: 'Crema hidratante elástica en tarro lila Prelude con tapa verde Deep Sea.',
+        description: 'Hidratante facial de textura elástica y refrescante que sella la humedad sin sensación pesada.',
+        benefits: ['Elasticidad y suavidad al instante ', 'Ideal para preparar la piel antes del maquillaje '],
+        ingredients: 'Listado INCI oficial pendiente de confirmación.',
+        howToUse: 'Distribuir suavemente sobre rostro y cuello mañana y noche. ',
+        variants: [
+          { id: 'v1', label: '50 ml / 1.7 fl. oz. (Empaque Colección)', price: 76000, stock: 20 },
+          { id: 'v2', label: '100 ml Refill Jar ', price: 118000, stock: 7 }
+        ],
+        shades: [],
+        visual: { shape: 'jar', bodyColor: PALETTE.prelude, capColor: PALETTE.deepSea, label: 'BOUNCY CREAM', subLabel: '50 ml e 1.7 fl. oz.' }
+      },
+      {
+        id: 'sassi-skin-toner-sample',
+        name: 'Tónico Facial Equilibrante [Ejemplo Editable]',
+        category: 'SKIN',
+        subcategory: 'Tónicos',
+        badge: 'EJEMPLO DE CATÁLOGO',
+        isSampleData: true,
+        shortDesc: 'Producto de muestra para la subcategoría Tónicos de SASSI SKIN (editable en Admin).',
+        description: 'Espacio reservado para el tónico facial oficial de SASSI SKIN. Todos los textos, precios y presentaciones son editables.',
+        benefits: ['Refresca y equilibra el pH de la piel '],
+        ingredients: 'Pendiente de definición oficial.',
+        howToUse: 'Aplicar con las manos o pad reutilizable tras la limpieza. ',
+        variants: [{ id: 'v1', label: '120 ml ', price: 54000, stock: 10 }],
+        shades: [],
+        visual: { shape: 'bottle', bodyColor: PALETTE.yourPink, capColor: PALETTE.deepSea, label: 'SKIN TONER', subLabel: '120 ml ' }
+      },
+      {
+        id: 'sassi-skin-spf-sample',
+        name: 'Protector Solar Glow SPF [Ejemplo Editable]',
+        category: 'SKIN',
+        subcategory: 'Protectores solares',
+        badge: 'EJEMPLO DE CATÁLOGO',
+        isSampleData: true,
+        shortDesc: 'Producto de muestra para Protectores Solares de SASSI SKIN (editable en Admin).',
+        description: 'Espacio reservado para el protector solar oficial de SASSI SKIN con acabado luminoso sin rastro blanco.',
+        benefits: ['Protección diaria de amplio espectro '],
+        ingredients: 'Pendiente de definición oficial.',
+        howToUse: 'Aplicar generosamente 15 minutos antes de la exposición solar. ',
+        variants: [{ id: 'v1', label: '50 ml ', price: 69000, stock: 14 }],
+        shades: [],
+        visual: { shape: 'tube', bodyColor: PALETTE.saffron, capColor: PALETTE.crail, label: 'SUN SHIELD', subLabel: '50 ml ' }
+      },
+      {
+        id: 'sassi-hair-shampoo',
+        name: 'Hydrating Shampoo',
+        category: 'HAIR',
+        subcategory: 'Champús',
+        badge: 'VISUAL COLLECTION · DESTACADO',
+        isSampleData: false,
+        shortDesc: 'Champú hidratante en botella glossy amarillo Saffron con tapa rosa Illusion.',
+        description: 'Champú nutritivo que limpia delicadamente el cuero cabelludo mientras aporta brillo y movimiento natural.',
+        benefits: ['Hidratación equilibrada sin apelmazar ', 'Brillo sedoso desde la raíz hasta las puntas '],
+        ingredients: 'Listado INCI oficial pendiente de confirmación.',
+        howToUse: 'Aplicar sobre el cabello mojado, masajear hasta crear espuma y enjuagar bien. ',
+        variants: [
+          { id: 'v1', label: '250 ml / 8.4 fl. oz. (Empaque Colección)', price: 64000, stock: 28 },
+          { id: 'v2', label: '500 ml / 16.9 fl. oz. ', price: 105000, stock: 9 }
+        ],
+        shades: [],
+        visual: { shape: 'bottle', bodyColor: PALETTE.saffron, capColor: PALETTE.illusion, label: 'HYDRATING SHAMPOO', subLabel: '250 ml e 8.4 fl. oz.' }
+      },
+      {
+        id: 'sassi-hair-oil',
+        name: 'Nourishing Hair Oil',
+        category: 'HAIR',
+        subcategory: 'Sérums capilares',
+        badge: 'VISUAL COLLECTION · MÁS VENDIDO',
+        isSampleData: false,
+        shortDesc: 'Aceite capilar nutritivo en frasco lila Prelude con tapa oliva Sycamore.',
+        description: 'Elixir capilar ligero que controla el frizz, sella puntas y aporta un acabado brillante estilo editorial.',
+        benefits: ['Control del frizz y suavidad instantánea ', 'Acabado brillante sin sensación grasosa '],
+        ingredients: 'Listado INCI oficial pendiente de confirmación.',
+        howToUse: 'Calentar 2 gotas entre las palmas y distribuir de medios a puntas en cabello húmedo o seco. ',
+        variants: [
+          { id: 'v1', label: '100 ml / 3.4 fl. oz. (Empaque Colección)', price: 79000, stock: 16 },
+          { id: 'v2', label: '50 ml / 1.7 fl. oz. ', price: 48000, stock: 21 }
+        ],
+        shades: [],
+        visual: { shape: 'bottle', bodyColor: PALETTE.prelude, capColor: PALETTE.sycamore, label: 'NOURISHING HAIR OIL', subLabel: '100 ml e 3.4 fl. oz.' }
+      },
+      {
+        id: 'sassi-hair-cond-sample',
+        name: 'Acondicionador Suavizante [Ejemplo Editable]',
+        category: 'HAIR',
+        subcategory: 'Acondicionadores',
+        badge: 'EJEMPLO DE CATÁLOGO',
+        isSampleData: true,
+        shortDesc: 'Producto de muestra para la subcategoría Acondicionadores de SASSI HAIR.',
+        description: 'Espacio reservado para el acondicionador oficial de SASSI HAIR. Editable desde el panel Admin.',
+        benefits: ['Desenreda y aporta suavidad inmediata '],
+        ingredients: 'Pendiente de definición oficial.',
+        howToUse: 'Aplicar de medios a puntas, dejar actuar 2 minutos y enjuagar. ',
+        variants: [{ id: 'v1', label: '250 ml ', price: 64000, stock: 12 }],
+        shades: [],
+        visual: { shape: 'bottle', bodyColor: PALETTE.tacha, capColor: PALETTE.deepSea, label: 'SILK CONDITIONER', subLabel: '250 ml ' }
+      },
+      {
+        id: 'sassi-hair-mask-sample',
+        name: 'Mascarilla Capilar Reparadora [Ejemplo Editable]',
+        category: 'HAIR',
+        subcategory: 'Mascarillas',
+        badge: 'EJEMPLO DE CATÁLOGO',
+        isSampleData: true,
+        shortDesc: 'Producto de muestra para Mascarillas Capilares y Tratamientos de SASSI HAIR.',
+        description: 'Espacio reservado para mascarilla capilar intensiva SASSI HAIR. Editable en Admin.',
+        benefits: ['Nutrición profunda semanal '],
+        ingredients: 'Pendiente de definición oficial.',
+        howToUse: 'Aplicar una vez por semana durante 10 minutos y enjuagar. ',
+        variants: [{ id: 'v1', label: '200 ml ', price: 72000, stock: 11 }],
+        shades: [],
+        visual: { shape: 'jar', bodyColor: PALETTE.yourPink, capColor: PALETTE.sycamore, label: 'HAIR MASK', subLabel: '200 ml ' }
+      },
+      {
+        id: 'sassi-makeup-gloss',
+        name: 'Juicy Gloss',
+        category: 'MAKEUP',
+        subcategory: 'Labios',
+        badge: 'VISUAL COLLECTION · ICONO SASSI',
+        isSampleData: false,
+        shortDesc: 'Brillo labial efecto espejo en envase cristalino Illusion con aplicador Saffron.',
+        description: 'Brillo labial ultra glossy con sensación confortable y cero pegajosidad para unos labios jugosos y llenos de actitud.',
+        benefits: ['Acabado espejo ultra luminoso ', 'Sensación hidratante y confortable '],
+        ingredients: 'Listado INCI oficial pendiente de confirmación.',
+        howToUse: 'Deslizar directamente sobre los labios solos o encima de tu labial favorito. ',
+        variants: [{ id: 'v1', label: '7 ml / 0.24 fl. oz. (Empaque Colección)', price: 49000, stock: 34 }],
+        shades: [
+          { name: 'Illusion Pink (Colección)', hex: '#F29CC3' },
+          { name: 'Your Pink Glaze ', hex: '#FFC0C0' },
+          { name: 'Crail Berry ', hex: '#C45F3F' }
+        ],
+        visual: { shape: 'gloss', bodyColor: PALETTE.illusion, capColor: PALETTE.saffron, accentColor: '#E977AE', label: 'JUICY GLOSS', subLabel: '7 ml e 0.24 fl. oz.' }
+      },
+      {
+        id: 'sassi-makeup-concealer',
+        name: 'Skin Filter Concealer',
+        category: 'MAKEUP',
+        subcategory: 'Rostro',
+        badge: 'VISUAL COLLECTION · DESTACADO',
+        isSampleData: false,
+        shortDesc: 'Corrector efecto filtro natural en tubo rosa Illusion con esfera escarlata.',
+        description: 'Corrector cremoso de cobertura modulable que ilumina, difumina imperfecciones y se funde como segunda piel.',
+        benefits: ['Acabado natural efecto segunda piel ', 'No se acumula en líneas de expresión '],
+        ingredients: 'Listado INCI oficial pendiente de confirmación.',
+        howToUse: 'Aplicar pequeños puntos bajo los ojos o zonas a iluminar y difuminar con brocha o yemas. ',
+        variants: [{ id: 'v1', label: '10 ml / 0.3 fl. oz. (Empaque Colección)', price: 59000, stock: 22 }],
+        shades: [
+          { name: 'Tono 01 Light ', hex: '#F5D6BE' },
+          { name: 'Tono 02 Medium ', hex: '#DFB08C' },
+          { name: 'Tono 03 Tan ', hex: '#B9815A' },
+          { name: 'Tono 04 Deep ', hex: '#865436' }
+        ],
+        visual: { shape: 'wand', bodyColor: PALETTE.illusion, capColor: '#8E1B2B', label: 'SKIN FILTER CONCEALER', subLabel: '10 ml e 0.3 fl. oz.' }
+      },
+      {
+        id: 'sassi-makeup-blush',
+        name: 'Cheek Pop Compact Blush',
+        category: 'MAKEUP',
+        subcategory: 'Rostro',
+        badge: 'VISUAL COLLECTION',
+        isSampleData: false,
+        shortDesc: 'Rubor compacto sedoso en estuche pebble glossy amarillo Saffron y base Your Pink.',
+        description: 'Rubor compacto de pigmentación modulable que aporta un rubor saludable y radiante con textura aterciopelada.',
+        benefits: ['Difuminado fácil y color construible ', 'Estuche compacto tipo guijarro de colección'],
+        ingredients: 'Listado INCI oficial pendiente de confirmación.',
+        howToUse: 'Tomar producto con brocha suave y aplicar sobre las mejillas hacia las sienes. ',
+        variants: [{ id: 'v1', label: 'Estuche Compacto Estándar (Empaque Colección)', price: 62000, stock: 18 }],
+        shades: [
+          { name: 'Pop Rose (Colección)', hex: '#E85D95' },
+          { name: 'Terracotta Crail ', hex: '#C45F3F' }
+        ],
+        visual: { shape: 'compact', bodyColor: PALETTE.saffron, capColor: PALETTE.yourPink, accentColor: '#E85D95', label: 'CHEEK BLUSH', subLabel: 'Compact' }
+      },
+      {
+        id: 'sassi-makeup-bronzer',
+        name: 'Sun Club Bronzer',
+        category: 'MAKEUP',
+        subcategory: 'Rostro',
+        badge: 'VISUAL COLLECTION · MÁS VENDIDO',
+        isSampleData: false,
+        shortDesc: 'Bronceador compacto en estuche glossy amarillo Saffron con relieve cremoso SASSI.',
+        description: 'Polvo bronceador cálido que esculpe y aporta un efecto soleado natural durante todo el año.',
+        benefits: ['Calidez natural sin subtonos naranjas artificiales ', 'Acabado satinado sutil '],
+        ingredients: 'Listado INCI oficial pendiente de confirmación.',
+        howToUse: 'Aplicar en pómulos, frente y línea de la mandíbula con brocha amplia. ',
+        variants: [{ id: 'v1', label: 'Estuche Compacto Estándar (Empaque Colección)', price: 65000, stock: 17 }],
+        shades: [
+          { name: 'Golden Sun ', hex: '#C68B59' },
+          { name: 'Bronze Glow ', hex: '#9E643B' }
+        ],
+        visual: { shape: 'compact', bodyColor: PALETTE.saffron, capColor: PALETTE.saffron, accentColor: '#C68B59', label: 'SUN CLUB BRONZER', subLabel: 'Compact' }
+      },
+      {
+        id: 'sassi-makeup-eyes-sample',
+        name: 'Delineador & Máscara Attitude [Ejemplo Editable]',
+        category: 'MAKEUP',
+        subcategory: 'Ojos',
+        badge: 'EJEMPLO DE CATÁLOGO',
+        isSampleData: true,
+        shortDesc: 'Producto de muestra para Ojos, Pestañas y Cejas de SASSI MAKEUP.',
+        description: 'Espacio reservado para productos de ojos, pestañas y cejas de SASSI MAKEUP.',
+        benefits: ['Larga duración y definición precisa '],
+        ingredients: 'Pendiente de definición oficial.',
+        howToUse: 'Aplicar según el look deseado. ',
+        variants: [{ id: 'v1', label: 'Unidad Estándar ', price: 52000, stock: 15 }],
+        shades: [{ name: 'Noir Attitude ', hex: '#1E1B18' }],
+        visual: { shape: 'wand', bodyColor: PALETTE.prelude, capColor: PALETTE.deepSea, label: 'EYE ATTITUDE', subLabel: 'Ejemplo' }
+      },
+      {
+        id: 'sassi-acc-brush',
+        name: 'Sculpting Powder Brush',
+        category: 'ACCESSORIES',
+        subcategory: 'Brochas de maquillaje',
+        badge: 'VISUAL COLLECTION · DESTACADO',
+        isSampleData: false,
+        shortDesc: 'Brocha facial ultra suave con mango glossy Sycamore y logotipo 3D SASSI.',
+        description: 'Brocha ergonómica de fibras sintéticas de alta densidad diseñada para difuminar rubores, bronceadores y polvos con acabado impecable.',
+        benefits: ['Cerdas ultra suaves libres de crueldad ', 'Mango glossy ergonómico en tono Sycamore'],
+        ingredients: 'Fibras sintéticas premium y mango con acabado laqueado glossy.',
+        howToUse: 'Difuminar productos en polvo o crema con movimientos suaves. Limpiar semanalmente. ',
+        variants: [{ id: 'v1', label: 'Unidad Individual (Empaque Colección)', price: 46000, stock: 30 }],
+        shades: [],
+        visual: { shape: 'brush', bodyColor: PALETTE.sycamore, capColor: '#6D7234', label: 'FACE BRUSH', subLabel: '' }
+      },
+      {
+        id: 'sassi-acc-clips-sample',
+        name: 'Set de Clips Glossy [Ejemplo Editable]',
+        category: 'ACCESSORIES',
+        subcategory: 'Clips para el cabello',
+        badge: 'EJEMPLO DE CATÁLOGO',
+        isSampleData: true,
+        shortDesc: 'Producto de muestra para Clips, Pinzas, Cepillos, Espejos y Cosmetiqueras SASSI.',
+        description: 'Espacio reservado para accesorios oficiales de belleza SASSI ACCESSORIES.',
+        benefits: ['Sujeción firme sin marcar el cabello '],
+        ingredients: 'Acetato reciclado con acabado glossy .',
+        howToUse: 'Usar para seccionar el cabello durante tu rutina o complementar tu peinado.',
+        variants: [{ id: 'v1', label: 'Set x 2 Unidades ', price: 32000, stock: 25 }],
+        shades: [
+          { name: 'Illusion & Saffron ', hex: '#F29CC3' },
+          { name: 'Prelude & Seagull ', hex: '#D1CAEA' }
+        ],
+        visual: { shape: 'compact', bodyColor: PALETTE.illusion, capColor: PALETTE.prelude, accentColor: PALETTE.saffron, label: 'SASSI CLIPS', subLabel: 'Set x2' }
+      },
+      {
+        id: 'sassi-acc-pouch-sample',
+        name: 'Cosmetiquera Puffy SASSI World [Ejemplo Editable]',
+        category: 'ACCESSORIES',
+        subcategory: 'Cosmetiqueras',
+        badge: 'EJEMPLO DE CATÁLOGO',
+        isSampleData: true,
+        shortDesc: 'Cosmetiquera acolchada de muestra para llevar tus favoritos SASSI a todas partes.',
+        description: 'Espacio reservado para cosmetiqueras, espejos de bolsillo y organizadores SASSI.',
+        benefits: ['Amplia capacidad y interior lavable '],
+        ingredients: 'Material acolchado resistente al agua .',
+        howToUse: 'Ideal para organizar tu rutina de skincare y maquillaje diario.',
+        variants: [{ id: 'v1', label: 'Tamaño Mediano ', price: 55000, stock: 16 }],
+        shades: [],
+        visual: { shape: 'jar', bodyColor: PALETTE.tacha, capColor: PALETTE.illusion, label: 'PUFFY POUCH', subLabel: 'Ejemplo' }
+      }
+    ];
+
+    const CATEGORIES_META = {
+      SKIN: {
+        key: 'SKIN',
+        title: 'SASSI SKIN',
+        subtitle: 'Cuidado facial luminoso, divertido y sin complicaciones.',
+        bgColor: PALETTE.seagull,
+        accentColor: PALETTE.illusion,
+        textColor: '#1E1B18',
+        subcategories: ['Todos', 'Limpiadores faciales', 'Hidratantes', 'Sérums', 'Tónicos', 'Mascarillas', 'Protectores solares', 'Otros productos de cuidado facial'],
+        featuredVisual: { shape: 'jar', bodyColor: PALETTE.prelude, capColor: PALETTE.deepSea, label: 'BOUNCY CREAM', subLabel: 'SASSI SKIN' }
+      },
+      HAIR: {
+        key: 'HAIR',
+        title: 'SASSI HAIR',
+        subtitle: 'Brillo, hidratación y movimiento con actitud.',
+        bgColor: PALETTE.saffron,
+        accentColor: PALETTE.sycamore,
+        textColor: '#1E1B18',
+        subcategories: ['Todos', 'Champús', 'Acondicionadores', 'Mascarillas', 'Tratamientos', 'Sérums capilares', 'Productos de styling', 'Otros productos para el cabello'],
+        featuredVisual: { shape: 'bottle', bodyColor: PALETTE.prelude, capColor: PALETTE.sycamore, label: 'HAIR OIL', subLabel: 'SASSI HAIR' }
+      },
+      MAKEUP: {
+        key: 'MAKEUP',
+        title: 'SASSI MAKEUP',
+        subtitle: 'Color vibrante, acabados glossy y expresión sin reglas.',
+        bgColor: PALETTE.illusion,
+        accentColor: PALETTE.crail,
+        textColor: '#1E1B18',
+        subcategories: ['Todos', 'Rostro', 'Ojos', 'Labios', 'Pestañas', 'Cejas', 'Productos complementarios'],
+        featuredVisual: { shape: 'gloss', bodyColor: PALETTE.illusion, capColor: PALETTE.saffron, accentColor: '#E85D95', label: 'JUICY GLOSS', subLabel: 'SASSI MAKEUP' }
+      },
+      ACCESSORIES: {
+        key: 'ACCESSORIES',
+        title: 'SASSI ACCESSORIES',
+        subtitle: 'Herramientas icónicas y detalles que elevan tu ritual.',
+        bgColor: PALETTE.tacha,
+        accentColor: PALETTE.deepSea,
+        textColor: '#1E1B18',
+        subcategories: ['Todos', 'Clips para el cabello', 'Pinzas', 'Cepillos', 'Peines', 'Brochas de maquillaje', 'Cosmetiqueras', 'Espejos', 'Organizadores', 'Otros accesorios de belleza'],
+        featuredVisual: { shape: 'brush', bodyColor: PALETTE.sycamore, capColor: '#6D7234', label: 'BRUSH', subLabel: 'SASSI' }
+      }
+    };
+
+    const formatCOP = (amount) =>
+      new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(amount);
+
+    function App() {
+      const [products, setProducts] = useState(() => {
+        try {
+          const saved = localStorage.getItem('sassi_products_v1');
+          return saved ? JSON.parse(saved) : INITIAL_PRODUCTS;
+        } catch { return INITIAL_PRODUCTS; }
+      });
+
+      const [storeConfig, setStoreConfig] = useState(() => {
+        try {
+          const saved = localStorage.getItem('sassi_config_v1');
+          return saved ? JSON.parse(saved) : DEFAULT_STORE_CONFIG;
+        } catch { return DEFAULT_STORE_CONFIG; }
+      });
+
+      const [orders, setOrders] = useState(() => {
+        try {
+          const saved = localStorage.getItem('sassi_orders_v1');
+          return saved ? JSON.parse(saved) : [];
+        } catch { return []; }
+      });
+
+      const [cart, setCart] = useState(() => {
+        try {
+          const saved = localStorage.getItem('sassi_cart_v1');
+          return saved ? JSON.parse(saved) : [];
+        } catch { return []; }
+      });
+
+      const [currentRoute, setCurrentRoute] = useState({ page: 'HOME', param: null });
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [searchOpen, setSearchOpen] = useState(false);
+      const [searchQuery, setSearchQuery] = useState('');
+      const [cartOpen, setCartOpen] = useState(false);
+      const [accountOpen, setAccountOpen] = useState(false);
+      const [legalModal, setLegalModal] = useState(null);
+      const [toast, setToast] = useState(null);
+
+      const [selectedDepartment, setSelectedDepartment] = useState(COLOMBIA_SHIPPING_ZONES[0].department);
+      const [couponInput, setCouponInput] = useState('');
+      const [appliedCoupon, setAppliedCoupon] = useState(null);
+      const [customerUser, setCustomerUser] = useState(null);
+
+      useEffect(() => { try { localStorage.setItem('sassi_products_v1', JSON.stringify(products)); } catch {} }, [products]);
+      useEffect(() => { try { localStorage.setItem('sassi_config_v1', JSON.stringify(storeConfig)); } catch {} }, [storeConfig]);
+      useEffect(() => { try { localStorage.setItem('sassi_orders_v1', JSON.stringify(orders)); } catch {} }, [orders]);
+      useEffect(() => { try { localStorage.setItem('sassi_cart_v1', JSON.stringify(cart)); } catch {} }, [cart]);
+
+      const showToast = (message, type = 'success') => {
+        setToast({ message, type });
+        setTimeout(() => setToast((prev) => (prev?.message === message ? null : prev)), 3400);
+      };
+
+      const navigateTo = (page, param = null) => {
+        setCurrentRoute({ page, param });
+        setMobileMenuOpen(false);
+        setSearchOpen(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      const addToCart = (product, variantId = null, shadeName = null, quantity = 1) => {
+        const chosenVariant = product.variants.find((v) => v.id === variantId) || product.variants[0];
+        const chosenShade = shadeName || (product.shades && product.shades.length > 0 ? product.shades[0].name : null);
+        if (!chosenVariant || chosenVariant.stock <= 0) {
+          showToast('Esta presentación no tiene inventario disponible.', 'error');
+          return;
+        }
+        const cartKey = `${product.id}__${chosenVariant.id}__${chosenShade || 'default'}`;
+        setCart((prev) => {
+          const existing = prev.find((item) => item.cartKey === cartKey);
+          if (existing) {
+            const nextQty = Math.min(existing.quantity + quantity, chosenVariant.stock);
+            return prev.map((item) => (item.cartKey === cartKey ? { ...item, quantity: nextQty } : item));
+          }
+          return [...prev, { cartKey, productId: product.id, variantId: chosenVariant.id, shade: chosenShade, quantity: Math.min(quantity, chosenVariant.stock) }];
+        });
+        showToast(`¡${product.name} agregado a tu bolsa SASSI!`);
+      };
+
+      const updateCartQuantity = (cartKey, delta) => {
+        setCart((prev) =>
+          prev.map((item) => {
+            if (item.cartKey !== cartKey) return item;
+            const prod = products.find((p) => p.id === item.productId);
+            const variant = prod?.variants.find((v) => v.id === item.variantId);
+            const maxStock = variant ? variant.stock : 99;
+            const nextQty = item.quantity + delta;
+            if (nextQty <= 0) return null;
+            return { ...item, quantity: Math.min(nextQty, maxStock) };
+          }).filter(Boolean)
+        );
+      };
+
+      const changeCartItemVariant = (oldCartKey, newVariantId, newShade) => {
+        setCart((prev) => {
+          const item = prev.find((i) => i.cartKey === oldCartKey);
+          if (!item) return prev;
+          const nextKey = `${item.productId}__${newVariantId}__${newShade || 'default'}`;
+          const withoutOld = prev.filter((i) => i.cartKey !== oldCartKey);
+          const duplicate = withoutOld.find((i) => i.cartKey === nextKey);
+          if (duplicate) {
+            return withoutOld.map((i) => (i.cartKey === nextKey ? { ...i, quantity: i.quantity + item.quantity } : i));
+          }
+          return [...withoutOld, { ...item, cartKey: nextKey, variantId: newVariantId, shade: newShade }];
+        });
+      };
+
+      const removeFromCart = (cartKey) => {
+        setCart((prev) => prev.filter((item) => item.cartKey !== cartKey));
+        showToast('Producto eliminado del carrito.', 'info');
+      };
+
+      const enrichedCart = useMemo(() => {
+        return cart.map((item) => {
+          const product = products.find((p) => p.id === item.productId);
+          if (!product) return null;
+          const variant = product.variants.find((v) => v.id === item.variantId) || product.variants[0];
+          return { ...item, product, variant, lineTotal: variant.price * item.quantity };
+        }).filter(Boolean);
+      }, [cart, products]);
+
+      const cartCount = useMemo(() => enrichedCart.reduce((acc, item) => acc + item.quantity, 0), [enrichedCart]);
+      const subtotal = useMemo(() => enrichedCart.reduce((acc, item) => acc + item.lineTotal, 0), [enrichedCart]);
+      const discountAmount = useMemo(() => (appliedCoupon ? Math.round((subtotal * appliedCoupon.percent) / 100) : 0), [subtotal, appliedCoupon]);
+      const currentZone = useMemo(() => COLOMBIA_SHIPPING_ZONES.find((z) => z.department === selectedDepartment) || COLOMBIA_SHIPPING_ZONES[0], [selectedDepartment]);
+      const shippingCost = useMemo(() => (subtotal === 0 ? 0 : subtotal - discountAmount >= currentZone.freeThreshold ? 0 : currentZone.rate), [subtotal, discountAmount, currentZone]);
+      const orderTotal = Math.max(0, subtotal - discountAmount + shippingCost);
+
+      const handleApplyCoupon = () => {
+        const code = couponInput.trim().toUpperCase();
+        if (!code) return;
+        const match = storeConfig.discountCodes[code];
+        if (match) {
+          setAppliedCoupon({ code, ...match });
+          showToast(`Código ${code} aplicado (${match.label})`);
+        } else {
+          showToast('Código de descuento no válido. Prueba SASSI10 o GLOW15 (Ejemplos).', 'error');
+        }
+      };
+
+      const searchResults = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        if (!q) return [];
+        return products.filter((p) => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.subcategory.toLowerCase().includes(q) || p.shortDesc.toLowerCase().includes(q));
+      }, [searchQuery, products]);
+
+      return (
+        <div className="min-h-screen flex flex-col selection:bg-[#F29CC3] selection:text-[#1E1B18]" style={{ backgroundColor: PALETTE.cream, color: PALETTE.charcoal }}>
+          {/* TOP ANNOUNCEMENT BAR */}
+          <div className="w-full py-2 px-4 text-center text-xs sm:text-sm font-semibold tracking-wide" style={{ backgroundColor: PALETTE.deepSea, color: PALETTE.cream }}>
+            <div className="max-w-7xl mx-auto flex items-center justify-center gap-2">
+              <Icon name="sparkles" className="w-3.5 h-3.5 text-[#F4D242] shrink-0" />
+              <span>{storeConfig.topBannerText}</span>
+            </div>
+          </div>
+
+          {/* STICKY HEADER */}
+          <header className="sticky top-0 z-40 backdrop-blur-md border-b border-[#1E1B18]/10" style={{ backgroundColor: 'rgba(255, 251, 245, 0.94)' }}>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+              <button onClick={() => setMobileMenuOpen(true)} className="lg:hidden p-2.5 rounded-full hover:bg-[#FFC0C0]/40 transition" aria-label="Abrir menú">
+                <Icon name="menu" className="w-6 h-6" />
+              </button>
+
+              <SassiLogo size="sm" showTagline={true} customLogoUrl={storeConfig.customLogoUrl} onClick={() => navigateTo('HOME')} />
+
+              <nav className="hidden lg:flex items-center gap-1 xl:gap-2 text-sm font-bold">
+                {[
+                  { label: 'Inicio', page: 'HOME' },
+                  { label: 'SASSI SKIN', page: 'CATEGORY', param: 'SKIN' },
+                  { label: 'SASSI HAIR', page: 'CATEGORY', param: 'HAIR' },
+                  { label: 'SASSI MAKEUP', page: 'CATEGORY', param: 'MAKEUP' },
+                  { label: 'SASSI ACCESSORIES', page: 'CATEGORY', param: 'ACCESSORIES' },
+                  { label: 'Nuestra marca', page: 'BRAND' },
+                  { label: 'Contacto', page: 'CONTACT' }
+                ].map((navItem) => {
+                  const isActive = currentRoute.page === navItem.page && (navItem.param ? currentRoute.param === navItem.param : true);
+                  return (
+                    <button
+                      key={navItem.label}
+                      onClick={() => navigateTo(navItem.page, navItem.param || null)}
+                      className={`px-3 py-2 rounded-full transition-all ${isActive ? 'bg-[#F29CC3] text-[#1E1B18] shadow-sm' : 'hover:bg-[#FFC0C0]/45 text-[#1E1B18]/85'}`}
+                    >
+                      {navItem.label}
+                    </button>
+                  );
+                })}
+              </nav>
+
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <button onClick={() => setSearchOpen((v) => !v)} className="p-2.5 rounded-full hover:bg-[#D1CAEA]/60 transition" aria-label="Buscar">
+                  <Icon name="search" className="w-5 h-5" />
+                </button>
+                <button onClick={() => setAccountOpen(true)} className="p-2.5 rounded-full hover:bg-[#80B0E8]/45 transition relative" aria-label="Cuenta">
+                  <Icon name="user" className="w-5 h-5" />
+                  {customerUser && <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#008471]" />}
+                </button>
+                <button
+                  onClick={() => navigateTo('ADMIN')}
+                  className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition ${currentRoute.page === 'ADMIN' ? 'bg-[#1E1B18] text-white border-[#1E1B18]' : 'border-[#1E1B18]/20 hover:bg-[#F4D242]/50'}`}
+                >
+                  <Icon name="settings" className="w-3.5 h-3.5" />
+                  <span>Admin</span>
+                </button>
+                <button
+                  onClick={() => setCartOpen(true)}
+                  className="relative flex items-center gap-2 px-3.5 py-2 rounded-full font-bold text-sm glossy-pill"
+                  style={{ backgroundColor: PALETTE.saffron, color: PALETTE.charcoal }}
+                >
+                  <Icon name="bag" className="w-5 h-5" />
+                  <span className="hidden sm:inline">Bolsa</span>
+                  <span className="min-w-[22px] h-[22px] px-1.5 rounded-full text-xs font-extrabold flex items-center justify-center" style={{ backgroundColor: PALETTE.charcoal, color: PALETTE.cream }}>
+                    {cartCount}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {searchOpen && (
+              <div className="border-t border-[#1E1B18]/10 bg-[#FFFBF5] px-4 py-4">
+                <div className="max-w-3xl mx-auto">
+                  <div className="relative flex items-center">
+                    <span className="absolute left-4 text-[#1E1B18]/50"><Icon name="search" className="w-5 h-5" /></span>
+                    <input
+                      type="text"
+                      autoFocus
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Busca limpiadores, sérums, gloss, brochas, SASSI SKIN..."
+                      className="w-full pl-12 pr-10 py-3 rounded-full bg-white border-2 border-[#F29CC3] focus:outline-none text-sm font-medium"
+                    />
+                    {searchQuery && (
+                      <button onClick={() => setSearchQuery('')} className="absolute right-4 text-[#1E1B18]/60 hover:text-[#1E1B18]">
+                        <Icon name="x" className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                  {searchQuery.trim() !== '' && (
+                    <div className="mt-3 bg-white rounded-3xl p-4 shadow-xl border border-[#1E1B18]/10 max-h-80 overflow-y-auto">
+                      {searchResults.length === 0 ? (
+                        <p className="text-sm text-[#1E1B18]/70 text-center py-4">No encontramos productos para "{searchQuery}".</p>
+                      ) : (
+                        <div className="divide-y divide-[#1E1B18]/10">
+                          {searchResults.map((prod) => (
+                            <div key={prod.id} onClick={() => navigateTo('PRODUCT', prod.id)} className="py-2.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#FFC0C0]/20 px-2 rounded-2xl transition">
+                              <div className="flex items-center gap-3">
+                                <GlossyProductRender {...prod.visual} className="w-12 h-12 shrink-0" />
+                                <div>
+                                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#D1CAEA]">SASSI {prod.category}</span>
+                                  <p className="font-bold text-sm mt-0.5">{prod.name}</p>
+                                </div>
+                              </div>
+                              <div className="text-right">
+                                <p className="font-extrabold text-sm">{formatCOP(prod.variants[0].price)}</p>
+                                <span className="text-xs text-[#008471] font-semibold">Ver ficha →</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </header>
+
+          {/* CONTINUOUS INFINITE SAFFRON YELLOW MARQUEE TICKER */}
+          <div className="sassi-marquee-wrapper w-full overflow-hidden py-3 border-y border-[#1E1B18]/10 select-none" style={{ backgroundColor: PALETTE.saffron, color: '#1E1E1E' }}>
+            <div className="sassi-marquee-track">
+              {[0, 1, 2, 3].map((groupIdx) => (
+                <div key={groupIdx} className="flex items-center shrink-0 text-xs sm:text-sm font-extrabold uppercase tracking-[0.22em]">
+                  <span className="mx-4">✦</span><span>BEAUTY WITH ATTITUDE</span>
+                  <span className="mx-4">✦</span><span>COLOR OUTSIDE THE LINES</span>
+                  <span className="mx-4">✦</span><span>YOUR BEAUTY YOUR RULES</span>
+                  <span className="mx-4">✦</span><span>NO RULES JUST GLOW</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {toast && (
+            <div className="fixed bottom-24 right-5 z-50 max-w-sm animate-bounce">
+              <div className="px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 font-bold text-sm border border-white/40" style={{ backgroundColor: toast.type === 'error' ? PALETTE.crail : toast.type === 'info' ? PALETTE.charcoal : PALETTE.deepSea, color: PALETTE.cream }}>
+                <Icon name="sparkles" className="w-5 h-5 text-[#F4D242] shrink-0" />
+                <span>{toast.message}</span>
+              </div>
+            </div>
+          )}
+
+          {mobileMenuOpen && (
+            <div className="fixed inset-0 z-50 flex">
+              <div className="fixed inset-0 bg-black/45" onClick={() => setMobileMenuOpen(false)} />
+              <div className="relative w-80 max-w-[85vw] h-full p-6 flex flex-col justify-between overflow-y-auto shadow-2xl" style={{ backgroundColor: PALETTE.cream }}>
+                <div>
+                  <div className="flex items-center justify-between pb-6 border-b border-[#1E1B18]/10">
+                    <SassiLogo size="sm" showTagline={true} customLogoUrl={storeConfig.customLogoUrl} onClick={() => navigateTo('HOME')} />
+                    <button onClick={() => setMobileMenuOpen(false)} className="p-2 rounded-full bg-[#FFC0C0]/40"><Icon name="x" className="w-5 h-5" /></button>
+                  </div>
+                  <div className="mt-6 flex flex-col gap-2 font-bold">
+                    {[
+                      { label: 'Inicio', page: 'HOME', color: PALETTE.yourPink },
+                      { label: 'SASSI SKIN', page: 'CATEGORY', param: 'SKIN', color: PALETTE.seagull },
+                      { label: 'SASSI HAIR', page: 'CATEGORY', param: 'HAIR', color: PALETTE.saffron },
+                      { label: 'SASSI MAKEUP', page: 'CATEGORY', param: 'MAKEUP', color: PALETTE.illusion },
+                      { label: 'SASSI ACCESSORIES', page: 'CATEGORY', param: 'ACCESSORIES', color: PALETTE.tacha },
+                      { label: 'Nuestra marca', page: 'BRAND', color: PALETTE.prelude },
+                      { label: 'Contacto y FAQ', page: 'CONTACT', color: PALETTE.yourPink },
+                      { label: 'Panel Admin', page: 'ADMIN', color: '#E5E5E5' }
+                    ].map((item) => (
+                      <button key={item.label} onClick={() => navigateTo(item.page, item.param || null)} className="flex items-center justify-between px-4 py-3.5 rounded-2xl text-left" style={{ backgroundColor: `${item.color}55` }}>
+                        <span>{item.label}</span>
+                        <Icon name="chevronRight" className="w-4 h-4" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="pt-6 border-t border-[#1E1B18]/10 text-xs text-[#1E1B18]/70">
+                  <p className="font-bold text-[#1E1B18]">SASSI WORLD · Beauty with attitude.</p>
+                  <p className="mt-1">Envíos a toda Colombia.</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <main className="flex-1">
+            {currentRoute.page === 'HOME' && <HomeView products={products} navigateTo={navigateTo} addToCart={addToCart} storeConfig={storeConfig} />}
+            {currentRoute.page === 'CATEGORY' && <CategoryView categoryKey={currentRoute.param || 'SKIN'} products={products} navigateTo={navigateTo} addToCart={addToCart} />}
+            {currentRoute.page === 'PRODUCT' && <ProductDetailView productId={currentRoute.param} products={products} navigateTo={navigateTo} addToCart={addToCart} />}
+            {currentRoute.page === 'BRAND' && <BrandView navigateTo={navigateTo} />}
+            {currentRoute.page === 'CONTACT' && <ContactView storeConfig={storeConfig} showToast={showToast} />}
+            {currentRoute.page === 'CHECKOUT' && (
+              <CheckoutView
+                enrichedCart={enrichedCart}
+                subtotal={subtotal}
+                discountAmount={discountAmount}
+                appliedCoupon={appliedCoupon}
+                selectedDepartment={selectedDepartment}
+                setSelectedDepartment={setSelectedDepartment}
+                shippingCost={shippingCost}
+                currentZone={currentZone}
+                orderTotal={orderTotal}
+                storeConfig={storeConfig}
+                onOrderCreated={(newOrder) => {
+                  setOrders((prev) => [newOrder, ...prev]);
+                  setProducts((prev) => prev.map((p) => {
+                    const orderedItems = newOrder.items.filter((i) => i.productId === p.id);
+                    if (orderedItems.length === 0) return p;
+                    return { ...p, variants: p.variants.map((v) => { const match = orderedItems.find((i) => i.variantId === v.id); return match ? { ...v, stock: Math.max(0, v.stock - match.quantity) } : v; }) };
+                  }));
+                  setCart([]);
+                  setAppliedCoupon(null);
+                }}
+                navigateTo={navigateTo}
+              />
+            )}
+            {currentRoute.page === 'ADMIN' && <AdminPanelView products={products} setProducts={setProducts} storeConfig={storeConfig} setStoreConfig={setStoreConfig} orders={orders} showToast={showToast} />}
+          </main>
+
+          <button
+            onClick={() => {
+              if (storeConfig.whatsappNumber) {
+                window.open(`https://wa.me/${storeConfig.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent('Hola SASSI, quiero información sobre sus productos.')}`, '_blank');
+              } else {
+                navigateTo('CONTACT');
+                showToast('Configura el número oficial de WhatsApp en Contacto o Admin.', 'info');
+              }
+            }}
+            className="fixed bottom-5 right-5 z-40 flex items-center gap-2.5 px-4 py-3.5 rounded-full font-bold text-sm shadow-2xl glossy-pill"
+            style={{ backgroundColor: PALETTE.deepSea, color: PALETTE.cream }}
+          >
+            <Icon name="chat" className="w-5 h-5 text-[#F4D242]" />
+            <span className="hidden sm:inline">WhatsApp SASSI</span>
+          </button>
+
+          <CartDrawer
+            open={cartOpen}
+            onClose={() => setCartOpen(false)}
+            enrichedCart={enrichedCart}
+            updateCartQuantity={updateCartQuantity}
+            changeCartItemVariant={changeCartItemVariant}
+            removeFromCart={removeFromCart}
+            subtotal={subtotal}
+            discountAmount={discountAmount}
+            appliedCoupon={appliedCoupon}
+            couponInput={couponInput}
+            setCouponInput={setCouponInput}
+            handleApplyCoupon={handleApplyCoupon}
+            removeCoupon={() => setAppliedCoupon(null)}
+            selectedDepartment={selectedDepartment}
+            setSelectedDepartment={setSelectedDepartment}
+            currentZone={currentZone}
+            shippingCost={shippingCost}
+            orderTotal={orderTotal}
+            onProceedCheckout={() => { setCartOpen(false); navigateTo('CHECKOUT'); }}
+          />
+
+          {accountOpen && <AccountModal onClose={() => setAccountOpen(false)} customerUser={customerUser} setCustomerUser={setCustomerUser} orders={orders} showToast={showToast} />}
+          {legalModal && <LegalModal policyKey={legalModal} onClose={() => setLegalModal(null)} />}
+          <Footer navigateTo={navigateTo} storeConfig={storeConfig} openLegalModal={(key) => setLegalModal(key)} />
+        </div>
+      );
+    }
+
+    function HomeView({ products, navigateTo, addToCart, storeConfig }) {
+      const featuredProducts = useMemo(() => products.slice(0, 8), [products]);
+      return (
+        <div>
+          <section className="relative overflow-hidden py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8" style={{ backgroundColor: PALETTE.illusion }}>
+            <div className="hidden md:block absolute -top-20 -left-20 w-72 h-72 rounded-full opacity-95 animate-float-slow pointer-events-none" style={{ background: `radial-gradient(circle at 30% 30%, #FFF3B0, ${PALETTE.saffron} 60%, #D9B310)`, boxShadow: 'inset -10px -10px 24px rgba(0,0,0,0.12), 0 20px 40px rgba(0,0,0,0.12)' }} />
+            <div className="hidden md:block absolute -bottom-24 -left-16 w-80 h-80 rounded-full opacity-95 animate-float-delayed pointer-events-none" style={{ background: `radial-gradient(circle at 35% 30%, #F4F0FF, ${PALETTE.prelude} 62%, #B5A9DF)`, boxShadow: 'inset -10px -10px 24px rgba(0,0,0,0.1), 0 20px 40px rgba(0,0,0,0.1)' }} />
+            <div className="hidden md:block absolute -top-16 -right-16 w-64 h-64 rounded-full opacity-95 animate-float-delayed pointer-events-none" style={{ background: `radial-gradient(circle at 35% 30%, #B8BE6F, ${PALETTE.sycamore} 62%, #63682E)`, boxShadow: 'inset -10px -10px 24px rgba(0,0,0,0.15), 0 20px 40px rgba(0,0,0,0.12)' }} />
+            <div className="hidden md:block absolute -bottom-24 -right-16 w-72 h-72 rounded-full opacity-95 animate-float-slow pointer-events-none" style={{ background: `radial-gradient(circle at 35% 30%, #BCE0FF, ${PALETTE.seagull} 62%, #598EC9)`, boxShadow: 'inset -10px -10px 24px rgba(0,0,0,0.12), 0 20px 40px rgba(0,0,0,0.12)' }} />
+
+            <div className="relative z-10 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div className="lg:col-span-6 text-center lg:text-left space-y-6">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/85 text-xs font-extrabold tracking-widest uppercase shadow-xs">
+                  <Icon name="sparkles" className="w-3.5 h-3.5 text-[#C45F3F]" />
+                  <span>SASSI WORLD · A COLORFUL BEAUTY EXPERIENCE</span>
+                </div>
+                <div className="flex justify-center lg:justify-start">
+                  <SassiLogo size="lg" showTagline={true} customLogoUrl={storeConfig.customLogoUrl} />
+                </div>
+                <h1 className="font-sassi-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.05] tracking-tight" style={{ color: PALETTE.charcoal }}>
+                  YOUR BEAUTY.<br /><span className="text-white drop-shadow-xs">YOUR RULES.</span>
+                </h1>
+                <p className="text-base sm:text-lg font-medium text-[#1E1B18]/90 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                  Productos creados para hacerte sentir bien sin tener que transformar quién eres. Un universo donde el color, los empaques glossy y el autocuidado celebran tu actitud.
+                </p>
+                <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                  <button onClick={() => document.getElementById('sassi-categories')?.scrollIntoView({ behavior: 'smooth' })} className="w-full sm:w-auto px-8 py-4 rounded-full font-extrabold text-sm tracking-wider uppercase glossy-pill flex items-center justify-center gap-2" style={{ backgroundColor: PALETTE.saffron, color: PALETTE.charcoal }}>
+                    <span>EXPLORE SASSI</span>
+                    <Icon name="arrowRight" className="w-4 h-4" />
+                  </button>
+                  <button onClick={() => document.getElementById('sassi-featured')?.scrollIntoView({ behavior: 'smooth' })} className="w-full sm:w-auto px-8 py-4 rounded-full font-extrabold text-sm tracking-wider uppercase glossy-pill flex items-center justify-center gap-2" style={{ backgroundColor: PALETTE.charcoal, color: PALETTE.cream }}>
+                    <Icon name="bag" className="w-4 h-4 text-[#F4D242]" />
+                    <span>SHOP NOW</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="lg:col-span-6">
+                <div className="relative rounded-[2.5rem] p-6 sm:p-8 shadow-2xl border-2 border-white/70" style={{ backgroundColor: '#FFF7F2' }}>
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#FFC0C0]">Too cool to be basic · No rules, just glow</span>
+                    <span className="text-xs font-bold text-[#1E1B18]/65">Colección Visual SASSI</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 sm:gap-4 items-end justify-items-center py-2">
+                    <div onClick={() => navigateTo('PRODUCT', 'sassi-hair-oil')} className="cursor-pointer transform hover:-translate-y-2 transition duration-300 text-center">
+                      <GlossyProductRender shape="bottle" bodyColor={PALETTE.prelude} capColor={PALETTE.sycamore} label="HAIR OIL" subLabel="100 ml" className="w-24 h-28 sm:w-32 sm:h-36" />
+                      <span className="text-[11px] font-extrabold block">Hair Oil</span>
+                    </div>
+                    <div onClick={() => navigateTo('PRODUCT', 'sassi-hair-shampoo')} className="cursor-pointer transform hover:-translate-y-2 transition duration-300 text-center">
+                      <GlossyProductRender shape="bottle" bodyColor={PALETTE.saffron} capColor={PALETTE.illusion} label="SHAMPOO" subLabel="250 ml" className="w-28 h-32 sm:w-36 sm:h-40" />
+                      <span className="text-[11px] font-extrabold block">Hydrating Shampoo</span>
+                    </div>
+                    <div onClick={() => navigateTo('PRODUCT', 'sassi-skin-cleanser')} className="cursor-pointer transform hover:-translate-y-2 transition duration-300 text-center">
+                      <GlossyProductRender shape="tube" bodyColor={PALETTE.seagull} capColor={PALETTE.illusion} label="CLEANSER" subLabel="100 ml" className="w-24 h-28 sm:w-32 sm:h-36" />
+                      <span className="text-[11px] font-extrabold block">Glow Cleanser</span>
+                    </div>
+                    <div onClick={() => navigateTo('PRODUCT', 'sassi-skin-mask')} className="cursor-pointer transform hover:-translate-y-2 transition duration-300 text-center">
+                      <GlossyProductRender shape="jar" bodyColor={PALETTE.seagull} capColor={PALETTE.illusion} label="OVERNIGHT MASK" subLabel="50 ml" className="w-24 h-24 sm:w-32 sm:h-32" />
+                      <span className="text-[11px] font-extrabold block">Overnight Mask</span>
+                    </div>
+                    <div onClick={() => navigateTo('PRODUCT', 'sassi-skin-cream')} className="cursor-pointer transform hover:-translate-y-2 transition duration-300 text-center">
+                      <GlossyProductRender shape="jar" bodyColor={PALETTE.prelude} capColor={PALETTE.deepSea} label="BOUNCY CREAM" subLabel="50 ml" className="w-24 h-24 sm:w-32 sm:h-32" />
+                      <span className="text-[11px] font-extrabold block">Bouncy Cream</span>
+                    </div>
+                    <div onClick={() => navigateTo('PRODUCT', 'sassi-makeup-gloss')} className="cursor-pointer transform hover:-translate-y-2 transition duration-300 text-center">
+                      <GlossyProductRender shape="gloss" bodyColor={PALETTE.illusion} capColor={PALETTE.saffron} accentColor="#E85D95" label="JUICY GLOSS" subLabel="7 ml" className="w-24 h-24 sm:w-32 sm:h-32" />
+                      <span className="text-[11px] font-extrabold block">Juicy Gloss</span>
+                    </div>
+                  </div>
+                  <div className="mt-4 pt-3 border-t border-[#1E1B18]/10 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+                    <span className="text-[#008471]">✦ Toca cualquier producto para ver su ficha</span>
+                    <span className="text-[#1E1B18]/70">Acabado brillante & efecto glossy</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="sassi-categories" className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div className="text-center max-w-2xl mx-auto mb-12">
+              <span className="text-xs font-extrabold uppercase tracking-widest px-3.5 py-1.5 rounded-full bg-[#D1CAEA]">EXPLORA NUESTROS UNIVERSOS</span>
+              <h2 className="font-sassi-display text-3xl sm:text-4xl lg:text-5xl font-bold mt-4">4 Mundos de Color & Actitud</h2>
+              <p className="text-sm sm:text-base text-[#1E1B18]/75 mt-3">Cada categoría de SASSI tiene su propia atmósfera visual, diseñada para hacer de tu rutina un momento creativo.</p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+              {Object.values(CATEGORIES_META).map((cat) => (
+                <div key={cat.key} onClick={() => navigateTo('CATEGORY', cat.key)} className="group relative rounded-[2.25rem] p-7 sm:p-9 cursor-pointer overflow-hidden transition-all duration-300 hover:-translate-y-1.5 shadow-lg border border-white/60" style={{ backgroundColor: cat.bgColor, color: cat.textColor }}>
+                  <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-6">
+                    <div className="space-y-4 text-center sm:text-left flex-1">
+                      <span className="inline-block text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-white/80">UNIVERSO {cat.key}</span>
+                      <h3 className="font-sassi-display text-3xl sm:text-4xl font-bold tracking-tight">{cat.title}</h3>
+                      <p className="text-sm sm:text-base font-medium opacity-90 leading-relaxed">{cat.subtitle}</p>
+                      <div className="pt-2">
+                        <span className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-extrabold uppercase tracking-wider bg-[#1E1B18] text-[#FFFBF5] group-hover:scale-105 transition">
+                          <span>Explorar {cat.title}</span>
+                          <Icon name="arrowRight" className="w-4 h-4 text-[#F4D242]" />
+                        </span>
+                      </div>
+                    </div>
+                    <div className="shrink-0 transform group-hover:scale-110 group-hover:rotate-3 transition duration-300">
+                      <GlossyProductRender {...cat.featuredVisual} className="w-40 h-40 sm:w-44 sm:h-44" />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section id="sassi-featured" className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8" style={{ backgroundColor: '#FFF4EE' }}>
+            <div className="max-w-7xl mx-auto">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                <div>
+                  <span className="text-xs font-extrabold uppercase tracking-widest px-3.5 py-1.5 rounded-full bg-[#FFC0C0]">FAVORITOS DE LA COMUNIDAD</span>
+                  <h2 className="font-sassi-display text-3xl sm:text-4xl font-bold mt-3">Productos Destacados SASSI</h2>
+                  <p className="text-xs sm:text-sm text-[#1E1B18]/70 mt-1.5">Nota: Los precios y presentaciones mostrados son valores de ejemplo editables desde el panel Admin hasta cargar el catálogo definitivo.</p>
+                </div>
+                <button onClick={() => navigateTo('CATEGORY', 'SKIN')} className="self-start md:self-auto px-5 py-2.5 rounded-full text-xs font-extrabold uppercase tracking-wider border-2 border-[#1E1B18] hover:bg-[#1E1B18] hover:text-white transition">
+                  Ver todo el catálogo →
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {featuredProducts.map((product) => (
+                  <ProductCard key={product.id} product={product} onViewDetail={() => navigateTo('PRODUCT', product.id)} onQuickAdd={() => addToCart(product)} />
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div className="rounded-[2.5rem] p-8 sm:p-12 lg:p-14 border gold-hairline" style={{ backgroundColor: PALETTE.prelude }}>
+              <div className="text-center max-w-2xl mx-auto mb-12">
+                <span className="text-xs font-extrabold uppercase tracking-widest px-4 py-1.5 rounded-full bg-white">GUÍA RÁPIDA DE COMPRA</span>
+                <h2 className="font-sassi-display text-3xl sm:text-4xl lg:text-5xl font-bold mt-4">HOW TO SHOP SASSI</h2>
+                <p className="text-sm sm:text-base font-medium text-[#1E1B18]/80 mt-2">Comprar tus favoritos es tan fácil y divertido como usarlos. Sigue estos 7 pasos:</p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {[
+                  { step: '01', title: 'Explora categorías', desc: 'Navega por SKIN, HAIR, MAKEUP y ACCESSORIES.', bg: PALETTE.yourPink },
+                  { step: '02', title: 'Elige tus favoritos', desc: 'Descubre fórmulas y empaques glossy únicos.', bg: PALETTE.saffron },
+                  { step: '03', title: 'Tamaño o tono', desc: 'Selecciona la presentación o tono ideal para ti.', bg: PALETTE.seagull },
+                  { step: '04', title: 'Agrega al carrito', desc: 'Guarda tus productos en tu bolsa SASSI.', bg: PALETTE.tacha },
+                  { step: '05', title: 'Completa tus datos', desc: 'Ingresa tu dirección y departamento en Colombia.', bg: '#FFFBF5' },
+                  { step: '06', title: 'Medio de pago', desc: 'Selecciona tu método de pago seguro preferido.', bg: PALETTE.illusion },
+                  { step: '07', title: '¡Recibe SASSI en casa!', desc: 'Confirma tu orden y prepárate para brillar.', bg: PALETTE.deepSea, dark: true }
+                ].map((s) => (
+                  <div key={s.step} className="rounded-3xl p-6 flex flex-col justify-between shadow-md border border-white/60 transition hover:-translate-y-1" style={{ backgroundColor: s.bg, color: s.dark ? PALETTE.cream : PALETTE.charcoal }}>
+                    <div className="flex items-center justify-between mb-4">
+                      <span className="font-sassi-display text-2xl font-bold px-3 py-1 rounded-2xl" style={{ backgroundColor: s.dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.85)', color: s.dark ? PALETTE.saffron : PALETTE.charcoal }}>
+                        {s.step}
+                      </span>
+                      <Icon name="sparkles" className="w-5 h-5 opacity-75" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-lg">{s.title}</h3>
+                      <p className="text-xs sm:text-sm opacity-85 mt-1 leading-relaxed">{s.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+              <div>
+                <span className="text-xs font-extrabold uppercase tracking-widest px-3.5 py-1.5 rounded-full bg-[#F4D242]">@SASSI · INSTAGRAM & TIKTOK</span>
+                <h2 className="font-sassi-display text-3xl sm:text-4xl font-bold mt-3">Comunidad SASSI World</h2>
+                <p className="text-sm text-[#1E1B18]/75 mt-1 max-w-xl">Inspiración de belleza, texturas glossy, tutoriales y lanzamientos. Espacio listo para conectar con las redes oficiales de SASSI.</p>
+              </div>
+              <button onClick={() => navigateTo('BRAND')} className="px-5 py-2.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-[#1E1B18] text-white">Conoce nuestra filosofía</button>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              {[
+                { tag: 'TUTORIAL GLOW', title: 'Rutina AM: Glow Face Cleanser + Radiance Serum', bg: PALETTE.seagull, visual: { shape: 'dropper', bodyColor: PALETTE.sycamore, capColor: PALETTE.crail, label: 'GLOW ROUTINE', subLabel: 'REEL' } },
+                { tag: 'TEXTURAS GLOSSY', title: 'Juicy Gloss: Brillo espejo sin sensación pegajosa', bg: PALETTE.illusion, visual: { shape: 'gloss', bodyColor: PALETTE.illusion, capColor: PALETTE.saffron, label: 'JUICY GLOSS', subLabel: 'TIKTOK' } },
+                { tag: 'HAIR ATTITUDE', title: 'Puntas sedosas con Nourishing Hair Oil', bg: PALETTE.saffron, visual: { shape: 'bottle', bodyColor: PALETTE.prelude, capColor: PALETTE.sycamore, label: 'HAIR OIL', subLabel: 'SHORTS' } },
+                { tag: 'LANZAMIENTOS', title: 'Colección Completa SASSI World · Próximamente más tonos', bg: PALETTE.yourPink, visual: { shape: 'compact', bodyColor: PALETTE.saffron, capColor: PALETTE.yourPink, accentColor: '#E85D95', label: 'SASSI', subLabel: 'DROP' } }
+              ].map((post, idx) => (
+                <div key={idx} className="group rounded-[2rem] p-5 flex flex-col justify-between min-h-[270px] relative overflow-hidden shadow-md border border-white/70" style={{ backgroundColor: post.bg }}>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/85">{post.tag}</span>
+                    <span className="w-8 h-8 rounded-full bg-[#1E1B18]/80 text-white flex items-center justify-center"><Icon name="play" className="w-3.5 h-3.5" /></span>
+                  </div>
+                  <div className="my-2 flex justify-center transform group-hover:scale-105 transition">
+                    <GlossyProductRender {...post.visual} className="w-28 h-28 sm:w-32 sm:h-32" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-xs sm:text-sm leading-snug">{post.title}</p>
+                    <span className="text-[11px] font-semibold opacity-75 block mt-1">Contenido editorial de marca · Comparte tu look #SASSIWorld</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      );
+    }
+
+    function ProductCard({ product, onViewDetail, onQuickAdd }) {
+      const minPrice = Math.min(...product.variants.map((v) => v.price));
+      const totalStock = product.variants.reduce((acc, v) => acc + v.stock, 0);
+      return (
+        <div className="bg-white rounded-[2rem] p-5 flex flex-col justify-between glossy-card transition-all duration-300 hover:-translate-y-1.5 group">
+          <div>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full" style={{ backgroundColor: product.isSampleData ? '#F3F4F6' : PALETTE.yourPink, color: PALETTE.charcoal }}>{product.badge}</span>
+              <span className="text-[11px] font-extrabold text-[#1E1B18]/55">SASSI {product.category}</span>
+            </div>
+            <div onClick={onViewDetail} className="cursor-pointer rounded-3xl py-4 flex items-center justify-center bg-[#FFF9F5] group-hover:bg-[#FFC0C0]/25 transition">
+              <GlossyProductRender {...product.visual} className="w-36 h-36 sm:w-40 sm:h-40 transform group-hover:scale-105 transition duration-300" />
+            </div>
+            <div className="mt-4 space-y-1.5">
+              <p className="text-[11px] font-bold text-[#008471]">{product.subcategory}</p>
+              <h3 onClick={onViewDetail} className="font-bold text-lg leading-tight cursor-pointer hover:text-[#C45F3F] transition">{product.name}</h3>
+              <p className="text-xs text-[#1E1B18]/70 line-clamp-2 leading-relaxed">{product.shortDesc}</p>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {product.variants.map((v) => (
+                <span key={v.id} className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#FFFBF5] border border-[#1E1B18]/15">{v.label.split('(')[0].trim()}</span>
+              ))}
+            </div>
+            {product.shades && product.shades.length > 0 && (
+              <div className="mt-2.5 flex items-center gap-1.5">
+                {product.shades.map((s) => (
+                  <span key={s.name} title={s.name} className="w-4 h-4 rounded-full border border-black/20 shadow-xs" style={{ backgroundColor: s.hex }} />
+                ))}
+                <span className="text-[10px] font-semibold text-[#1E1B18]/60">{product.shades.length} tonos</span>
+              </div>
+            )}
+          </div>
+          <div className="mt-5 pt-4 border-t border-[#1E1B18]/10">
+            <div className="flex items-baseline justify-between mb-3">
+              <div>
+                <span className="text-[10px] uppercase font-bold text-[#1E1B18]/50 block">{product.variants.length > 1 ? 'Desde' : 'Precio'}</span>
+                <span className="font-extrabold text-lg">{formatCOP(minPrice)}</span>
+              </div>
+              <span className={`text-[11px] font-bold ${totalStock > 0 ? 'text-[#008471]' : 'text-[#C45F3F]'}`}>{totalStock > 0 ? `${totalStock} disp.` : 'Agotado'}</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button onClick={onViewDetail} className="px-3 py-2.5 rounded-full text-xs font-extrabold border border-[#1E1B18]/20 hover:bg-[#1E1B18] hover:text-white transition">Ver detalles</button>
+              <button onClick={onQuickAdd} disabled={totalStock <= 0} className="px-3 py-2.5 rounded-full text-xs font-extrabold glossy-pill disabled:opacity-40" style={{ backgroundColor: PALETTE.saffron, color: PALETTE.charcoal }}>+ Agregar</button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function CategoryView({ categoryKey, products, navigateTo, addToCart }) {
+      const meta = CATEGORIES_META[categoryKey] || CATEGORIES_META.SKIN;
+      const [selectedSubcategory, setSelectedSubcategory] = useState('Todos');
+      const [sortBy, setSortBy] = useState('featured');
+      useEffect(() => setSelectedSubcategory('Todos'), [categoryKey]);
+
+      const filteredProducts = useMemo(() => {
+        let list = products.filter((p) => p.category === meta.key);
+        if (selectedSubcategory !== 'Todos') list = list.filter((p) => p.subcategory === selectedSubcategory);
+        if (sortBy === 'price-asc') list = [...list].sort((a, b) => a.variants[0].price - b.variants[0].price);
+        else if (sortBy === 'price-desc') list = [...list].sort((a, b) => b.variants[0].price - a.variants[0].price);
+        return list;
+      }, [products, meta.key, selectedSubcategory, sortBy]);
+
+      return (
+        <div>
+          <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 border-b border-[#1E1B18]/10" style={{ backgroundColor: meta.bgColor }}>
+            <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
+              <div className="space-y-4 text-center md:text-left max-w-2xl">
+                <div className="flex items-center justify-center md:justify-start gap-2 text-xs font-extrabold uppercase tracking-wider">
+                  <button onClick={() => navigateTo('HOME')} className="hover:underline">Inicio</button>
+                  <span>/</span>
+                  <span>{meta.title}</span>
+                </div>
+                <h1 className="font-sassi-display text-4xl sm:text-5xl lg:text-6xl font-bold">{meta.title}</h1>
+                <p className="text-base sm:text-lg font-medium opacity-90">{meta.subtitle}</p>
+              </div>
+              <GlossyProductRender {...meta.featuredVisual} className="w-44 h-44 sm:w-52 sm:h-52 shrink-0" />
+            </div>
+          </section>
+
+          <section className="py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[#1E1B18]/10">
+              <div className="flex items-center gap-2 overflow-x-auto pb-2 lg:pb-0">
+                <span className="text-[#1E1B18]/60 mr-1"><Icon name="sliders" className="w-4 h-4" /></span>
+                {meta.subcategories.map((sub) => (
+                  <button key={sub} onClick={() => setSelectedSubcategory(sub)} className={`px-4 py-2 rounded-full text-xs font-extrabold whitespace-nowrap transition ${selectedSubcategory === sub ? 'bg-[#1E1B18] text-white shadow-sm' : 'bg-white border border-[#1E1B18]/15 hover:bg-[#FFC0C0]/40'}`}>
+                    {sub}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-2 self-end lg:self-auto">
+                <span className="text-xs font-bold text-[#1E1B18]/65">Ordenar:</span>
+                <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="px-3.5 py-2 rounded-full text-xs font-bold bg-white border border-[#1E1B18]/20">
+                  <option value="featured">Destacados SASSI</option>
+                  <option value="price-asc">Precio: menor a mayor</option>
+                  <option value="price-desc">Precio: mayor a menor</option>
+                </select>
+              </div>
+            </div>
+
+            {filteredProducts.length === 0 ? (
+              <div className="my-12 bg-white rounded-[2rem] p-10 text-center max-w-xl mx-auto glossy-card">
+                <Icon name="sparkles" className="w-10 h-10 mx-auto text-[#C45F3F] mb-3" />
+                <h3 className="font-sassi-display text-2xl font-bold">Próximamente en "{selectedSubcategory}"</h3>
+                <p className="text-sm text-[#1E1B18]/75 mt-2">Aún no hay productos cargados en esta subcategoría.</p>
+                <button onClick={() => setSelectedSubcategory('Todos')} className="mt-5 px-6 py-3 rounded-full text-xs font-extrabold uppercase bg-[#F4D242]">Ver todos los productos de {meta.title}</button>
+              </div>
+            ) : (
+              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {filteredProducts.map((product) => (
+                  <ProductCard key={product.id} product={product} onViewDetail={() => navigateTo('PRODUCT', product.id)} onQuickAdd={() => addToCart(product)} />
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+      );
+    }
+
+    function ProductDetailView({ productId, products, navigateTo, addToCart }) {
+      const product = products.find((p) => p.id === productId) || products[0];
+      const [selectedVariantId, setSelectedVariantId] = useState(product.variants[0]?.id);
+      const [selectedShade, setSelectedShade] = useState(product.shades?.[0]?.name || null);
+      const [quantity, setQuantity] = useState(1);
+
+      useEffect(() => {
+        setSelectedVariantId(product.variants[0]?.id);
+        setSelectedShade(product.shades?.[0]?.name || null);
+        setQuantity(1);
+      }, [product]);
+
+      const activeVariant = product.variants.find((v) => v.id === selectedVariantId) || product.variants[0];
+      const relatedProducts = useMemo(() => products.filter((p) => p.id !== product.id && p.category === product.category).slice(0, 4), [products, product]);
+
+      return (
+        <div className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#1E1B18]/65 mb-8">
+            <button onClick={() => navigateTo('HOME')} className="hover:text-[#1E1B18]">Inicio</button>
+            <span>/</span>
+            <button onClick={() => navigateTo('CATEGORY', product.category)} className="hover:text-[#1E1B18]">SASSI {product.category}</button>
+            <span>/</span>
+            <span className="text-[#1E1B18]">{product.name}</span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div className="lg:col-span-6">
+              <div className="rounded-[2.5rem] p-8 sm:p-12 flex flex-col items-center justify-center relative overflow-hidden border-2 border-white shadow-xl" style={{ backgroundColor: CATEGORIES_META[product.category]?.bgColor || PALETTE.yourPink }}>
+                <span className="self-start text-xs font-extrabold uppercase tracking-wider px-3.5 py-1.5 rounded-full bg-white/90 mb-4">{product.badge}</span>
+                <GlossyProductRender {...product.visual} className="w-64 h-64 sm:w-80 sm:h-80 animate-float-slow" />
+                <p className="mt-4 text-xs font-bold bg-white/80 px-4 py-1.5 rounded-full">Empaque glossy exclusivo · SASSI {product.category}</p>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6 space-y-6 bg-white rounded-[2.5rem] p-6 sm:p-10 glossy-card">
+              <div>
+                <span className="text-xs font-extrabold uppercase tracking-widest text-[#008471]">SASSI {product.category} · {product.subcategory}</span>
+                <h1 className="font-sassi-display text-3xl sm:text-4xl font-bold mt-1">{product.name}</h1>
+                <p className="text-sm sm:text-base text-[#1E1B18]/80 mt-3 leading-relaxed">{product.description}</p>
+              </div>
+
+              <div className="flex items-center justify-between py-4 border-y border-[#1E1B18]/10">
+                <div>
+                  <span className="text-xs font-bold text-[#1E1B18]/55 block">Precio presentación seleccionada</span>
+                  <span className="font-extrabold text-3xl">{formatCOP(activeVariant.price)}</span>
+                </div>
+                <span className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold ${activeVariant.stock > 0 ? 'bg-[#008471]/15 text-[#008471]' : 'bg-[#C45F3F]/15 text-[#C45F3F]'}`}>
+                  {activeVariant.stock > 0 ? `En stock (${activeVariant.stock} unidades)` : 'Agotado temporalmente'}
+                </span>
+              </div>
+
+              <div>
+                <label className="block text-xs font-extrabold uppercase tracking-wider mb-2.5">1. Selecciona presentación / tamaño:</label>
+                <div className="flex flex-wrap gap-2.5">
+                  {product.variants.map((variant) => {
+                    const isSelected = variant.id === activeVariant.id;
+                    return (
+                      <button key={variant.id} onClick={() => { setSelectedVariantId(variant.id); setQuantity(1); }} className={`px-4 py-3 rounded-2xl text-left transition border-2 ${isSelected ? 'border-[#1E1B18] bg-[#F4D242]/35 shadow-xs' : 'border-[#1E1B18]/15 bg-[#FFFBF5]'}`}>
+                        <span className="block text-xs font-extrabold">{variant.label}</span>
+                        <span className="block text-xs font-bold text-[#008471] mt-0.5">{formatCOP(variant.price)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {product.shades && product.shades.length > 0 && (
+                <div>
+                  <label className="block text-xs font-extrabold uppercase tracking-wider mb-2.5">2. Selecciona tono / variante: <span className="text-[#C45F3F]">{selectedShade}</span></label>
+                  <div className="flex flex-wrap gap-3">
+                    {product.shades.map((shade) => (
+                      <button key={shade.name} onClick={() => setSelectedShade(shade.name)} className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold border-2 transition ${selectedShade === shade.name ? 'border-[#1E1B18] bg-[#FFC0C0]/40' : 'border-[#1E1B18]/15'}`}>
+                        <span className="w-4 h-4 rounded-full border border-black/20" style={{ backgroundColor: shade.hex }} />
+                        <span>{shade.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
+                <div className="flex items-center justify-between sm:justify-center gap-4 px-4 py-3 rounded-full border-2 border-[#1E1B18]/15 bg-[#FFFBF5]">
+                  <button onClick={() => setQuantity((q) => Math.max(1, q - 1))} className="p-1 rounded-full hover:bg-black/10"><Icon name="minus" className="w-4 h-4" /></button>
+                  <span className="font-extrabold text-base w-6 text-center">{quantity}</span>
+                  <button onClick={() => setQuantity((q) => Math.min(activeVariant.stock || 1, q + 1))} className="p-1 rounded-full hover:bg-black/10"><Icon name="plus" className="w-4 h-4" /></button>
+                </div>
+                <button onClick={() => addToCart(product, activeVariant.id, selectedShade, quantity)} disabled={activeVariant.stock <= 0} className="flex-1 py-4 px-8 rounded-full font-extrabold text-sm uppercase tracking-wider glossy-pill flex items-center justify-center gap-2 disabled:opacity-40" style={{ backgroundColor: PALETTE.saffron, color: PALETTE.charcoal }}>
+                  <Icon name="bag" className="w-5 h-5" />
+                  <span>AGREGAR AL CARRITO · {formatCOP(activeVariant.price * quantity)}</span>
+                </button>
+              </div>
+
+              <div className="space-y-3 pt-4 border-t border-[#1E1B18]/10 text-sm">
+                <div className="p-4 rounded-2xl bg-[#FFFBF5]">
+                  <h3 className="font-extrabold text-xs uppercase tracking-wider text-[#008471] mb-1.5">Beneficios</h3>
+                  <ul className="list-disc list-inside space-y-1 text-xs sm:text-sm text-[#1E1B18]/85">
+                    {product.benefits.map((b, i) => <li key={i}>{b}</li>)}
+                  </ul>
+                </div>
+                <div className="p-4 rounded-2xl bg-[#FFFBF5]">
+                  <h3 className="font-extrabold text-xs uppercase tracking-wider text-[#C45F3F] mb-1">Modo de uso</h3>
+                  <p className="text-xs sm:text-sm text-[#1E1B18]/85">{product.howToUse}</p>
+                </div>
+                <div className="p-4 rounded-2xl bg-[#FFFBF5]">
+                  <h3 className="font-extrabold text-xs uppercase tracking-wider text-[#1E1B18]/70 mb-1">Ingredientes</h3>
+                  <p className="text-xs text-[#1E1B18]/75">{product.ingredients}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {relatedProducts.length > 0 && (
+            <div className="mt-16 pt-12 border-t border-[#1E1B18]/10">
+              <h2 className="font-sassi-display text-2xl sm:text-3xl font-bold mb-6">Completa tu ritual SASSI {product.category}</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {relatedProducts.map((rel) => (
+                  <ProductCard key={rel.id} product={rel} onViewDetail={() => navigateTo('PRODUCT', rel.id)} onQuickAdd={() => addToCart(rel)} />
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function BrandView({ navigateTo }) {
+      return (
+        <div>
+          <section className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 text-center" style={{ backgroundColor: PALETTE.yourPink }}>
+            <div className="max-w-4xl mx-auto space-y-6">
+              <span className="text-xs font-extrabold uppercase tracking-widest px-4 py-1.5 rounded-full bg-white">NUESTRA ESENCIA · BEAUTY WITH ATTITUDE</span>
+              <h1 className="font-sassi-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight">“En SASSI creemos que la belleza no tiene reglas.”</h1>
+              <p className="text-base sm:text-xl font-medium text-[#1E1B18]/90 leading-relaxed">
+                Es una forma de expresión, una actitud y una manera de mostrar quién eres. Creamos un universo donde el color, la creatividad y el autocuidado se encuentran.
+              </p>
+            </div>
+          </section>
+          <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+            {[
+              { title: '¿Qué es SASSI?', text: 'Una marca de belleza contemporánea que rompe con los moldes rígidos y minimalistas tradicionales. Celebramos la autenticidad, el juego con el color y la alegría de cuidarte.', bg: PALETTE.saffron },
+              { title: 'Nuestra Diferencia', text: 'Combinamos fórmulas pensadas para hacerte sentir bien sin transformar quién eres, junto con empaques glossy icónicos y una experiencia sensorial llena de personalidad.', bg: PALETTE.seagull },
+              { title: '¿Para quiénes creamos?', text: 'Para mujeres entre los 18 y 55 años que aman el skincare, el maquillaje y el cuidado capilar como un espacio libre, divertido, sofisticado y lleno de actitud propia.', bg: PALETTE.prelude }
+            ].map((card) => (
+              <div key={card.title} className="rounded-[2.25rem] p-8 shadow-md border border-white/70 space-y-3" style={{ backgroundColor: card.bg }}>
+                <h2 className="font-sassi-display text-2xl sm:text-3xl font-bold">{card.title}</h2>
+                <p className="text-sm sm:text-base leading-relaxed font-medium">{card.text}</p>
+              </div>
+            ))}
+          </section>
+          <section className="pb-20 px-4 text-center">
+            <button onClick={() => navigateTo('HOME')} className="px-8 py-4 rounded-full font-extrabold text-sm uppercase tracking-wider glossy-pill" style={{ backgroundColor: PALETTE.deepSea, color: PALETTE.cream }}>
+              Explorar el universo SASSI →
+            </button>
+          </section>
+        </div>
+      );
+    }
+
+    function ContactView({ storeConfig, showToast }) {
+      const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
+      const [submitted, setSubmitted] = useState(false);
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!form.name || !form.email || !form.message) {
+          showToast('Por favor completa nombre, correo y mensaje.', 'error');
+          return;
+        }
+        setSubmitted(true);
+        showToast('Mensaje registrado. Nuestro equipo te responderá pronto.');
+      };
+
+      return (
+        <div className="py-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-16">
+          <div className="text-center max-w-2xl mx-auto">
+            <span className="text-xs font-extrabold uppercase tracking-widest px-3.5 py-1.5 rounded-full bg-[#F4D242]">ATENCIÓN AL CLIENTE SASSI</span>
+            <h1 className="font-sassi-display text-4xl sm:text-5xl font-bold mt-3">¿Hablamos? Estamos aquí para ti</h1>
+            <p className="text-sm sm:text-base text-[#1E1B18]/75 mt-2">Todos los canales oficiales de contacto pueden actualizarse en cualquier momento desde el panel administrativo.</p>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-5 space-y-4">
+              <div className="p-6 rounded-3xl bg-white glossy-card space-y-4">
+                <h2 className="font-sassi-display text-2xl font-bold">Canales Directos</h2>
+                <div className="p-4 rounded-2xl bg-[#008471]/10 flex items-start gap-3">
+                  <span className="text-[#008471] shrink-0 mt-0.5"><Icon name="chat" className="w-5 h-5" /></span>
+                  <div>
+                    <p className="font-bold text-sm">WhatsApp Oficial</p>
+                    <p className="text-xs text-[#1E1B18]/75 mt-0.5">{storeConfig.whatsappNumber || storeConfig.whatsappLabel}</p>
+                  </div>
+                </div>
+                <div className="p-4 rounded-2xl bg-[#F29CC3]/20 flex items-start gap-3">
+                  <span className="text-[#C45F3F] shrink-0 mt-0.5"><Icon name="mail" className="w-5 h-5" /></span>
+                  <div>
+                    <p className="font-bold text-sm">Correo Electrónico</p>
+                    <p className="text-xs text-[#1E1B18]/75 mt-0.5">{storeConfig.email || storeConfig.emailLabel}</p>
+                  </div>
+                </div>
+                <div className="p-4 rounded-2xl bg-[#D1CAEA]/40 flex items-start gap-3">
+                  <span className="text-[#1E1B18] shrink-0 mt-0.5"><Icon name="instagram" className="w-5 h-5" /></span>
+                  <div>
+                    <p className="font-bold text-sm">Instagram & TikTok</p>
+                    <p className="text-xs text-[#1E1B18]/75 mt-0.5">Instagram: {storeConfig.instagramHandle || 'Pendiente de configurar'} · TikTok: {storeConfig.tiktokHandle || 'Pendiente de configurar'}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="lg:col-span-7 bg-white rounded-[2.25rem] p-6 sm:p-10 glossy-card">
+              <h2 className="font-sassi-display text-2xl font-bold mb-4">Envíanos un mensaje</h2>
+              {submitted ? (
+                <div className="p-6 rounded-3xl bg-[#008471]/15 text-center space-y-3">
+                  <span className="text-[#008471] inline-block"><Icon name="check" className="w-10 h-10" /></span>
+                  <h3 className="font-bold text-lg">¡Gracias por escribir a SASSI!</h3>
+                  <p className="text-sm text-[#1E1B18]/80">Hemos recibido tu consulta. Te responderemos a <strong>{form.email}</strong>.</p>
+                  <button onClick={() => { setSubmitted(false); setForm({ name: '', email: '', subject: '', message: '' }); }} className="px-5 py-2.5 rounded-full text-xs font-extrabold bg-[#1E1B18] text-white">Enviar otro mensaje</button>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-extrabold mb-1">Nombre completo *</label>
+                      <input type="text" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full px-4 py-3 rounded-2xl border border-[#1E1B18]/20 text-sm" placeholder="Tu nombre" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-extrabold mb-1">Correo electrónico *</label>
+                      <input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full px-4 py-3 rounded-2xl border border-[#1E1B18]/20 text-sm" placeholder="tu@correo.com" />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-extrabold mb-1">Asunto</label>
+                    <input type="text" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} className="w-full px-4 py-3 rounded-2xl border border-[#1E1B18]/20 text-sm" placeholder="Consulta sobre pedido, productos o asesoría" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-extrabold mb-1">Mensaje *</label>
+                    <textarea rows={4} required value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} className="w-full px-4 py-3 rounded-2xl border border-[#1E1B18]/20 text-sm" placeholder="Cuéntanos cómo podemos ayudarte..." />
+                  </div>
+                  <button type="submit" className="px-8 py-4 rounded-full font-extrabold text-sm uppercase tracking-wider glossy-pill" style={{ backgroundColor: PALETTE.saffron, color: PALETTE.charcoal }}>Enviar mensaje</button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function CartDrawer({
+      open, onClose, enrichedCart, updateCartQuantity, changeCartItemVariant, removeFromCart,
+      subtotal, discountAmount, appliedCoupon, couponInput, setCouponInput, handleApplyCoupon,
+      removeCoupon, selectedDepartment, setSelectedDepartment, currentZone, shippingCost, orderTotal, onProceedCheckout
+    }) {
+      if (!open) return null;
+      return (
+        <div className="fixed inset-0 z-50 flex justify-end">
+          <div className="fixed inset-0 bg-black/45" onClick={onClose} />
+          <div className="relative w-full max-w-md h-full flex flex-col justify-between shadow-2xl overflow-hidden" style={{ backgroundColor: PALETTE.cream }}>
+            <div className="px-6 py-5 flex items-center justify-between border-b border-[#1E1B18]/10" style={{ backgroundColor: PALETTE.yourPink }}>
+              <div className="flex items-center gap-2.5">
+                <Icon name="bag" className="w-5 h-5" />
+                <h2 className="font-sassi-display text-xl font-bold">Tu Bolsa SASSI</h2>
+              </div>
+              <button onClick={onClose} className="p-2 rounded-full bg-white/80 hover:bg-white"><Icon name="x" className="w-5 h-5" /></button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-6 space-y-4">
+              {enrichedCart.length === 0 ? (
+                <div className="text-center py-16 space-y-4">
+                  <span className="text-[#F29CC3] inline-block"><Icon name="sparkles" className="w-12 h-12" /></span>
+                  <p className="font-sassi-display text-2xl font-bold">Tu bolsa está vacía</p>
+                  <p className="text-sm text-[#1E1B18]/70">Explora nuestros universos SKIN, HAIR, MAKEUP y ACCESSORIES para llenarla de color.</p>
+                  <button onClick={onClose} className="px-6 py-3 rounded-full text-xs font-extrabold uppercase bg-[#F4D242]">Descubrir productos</button>
+                </div>
+              ) : (
+                enrichedCart.map((item) => (
+                  <div key={item.cartKey} className="p-4 rounded-3xl bg-white border border-[#1E1B18]/10 shadow-xs space-y-3">
+                    <div className="flex items-start gap-3">
+                      <GlossyProductRender {...item.product.visual} className="w-16 h-16 shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <h4 className="font-bold text-sm leading-snug">{item.product.name}</h4>
+                          <button onClick={() => removeFromCart(item.cartKey)} className="text-[#1E1B18]/45 hover:text-[#C45F3F]"><Icon name="trash" className="w-4 h-4" /></button>
+                        </div>
+                        {item.product.variants.length > 1 ? (
+                          <select value={item.variantId} onChange={(e) => changeCartItemVariant(item.cartKey, e.target.value, item.shade)} className="mt-1.5 text-xs font-semibold px-2.5 py-1 rounded-xl bg-[#FFFBF5] border border-[#1E1B18]/15 w-full">
+                            {item.product.variants.map((v) => <option key={v.id} value={v.id}>{v.label} - {formatCOP(v.price)}</option>)}
+                          </select>
+                        ) : (
+                          <p className="text-xs text-[#1E1B18]/65 mt-0.5">{item.variant.label}</p>
+                        )}
+                        {item.product.shades && item.product.shades.length > 0 && (
+                          <select value={item.shade || ''} onChange={(e) => changeCartItemVariant(item.cartKey, item.variantId, e.target.value)} className="mt-1 text-xs font-semibold px-2.5 py-1 rounded-xl bg-[#FFFBF5] border border-[#1E1B18]/15 w-full">
+                            {item.product.shades.map((s) => <option key={s.name} value={s.name}>Tono: {s.name}</option>)}
+                          </select>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between pt-2 border-t border-[#1E1B18]/10">
+                      <div className="flex items-center gap-3 px-3 py-1 rounded-full bg-[#FFFBF5] border border-[#1E1B18]/15">
+                        <button onClick={() => updateCartQuantity(item.cartKey, -1)}><Icon name="minus" className="w-3.5 h-3.5" /></button>
+                        <span className="text-xs font-extrabold">{item.quantity}</span>
+                        <button onClick={() => updateCartQuantity(item.cartKey, 1)}><Icon name="plus" className="w-3.5 h-3.5" /></button>
+                      </div>
+                      <span className="font-extrabold text-sm">{formatCOP(item.lineTotal)}</span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {enrichedCart.length > 0 && (
+              <div className="p-6 bg-white border-t border-[#1E1B18]/10 space-y-4">
+                <div>
+                  <label className="block text-[11px] font-extrabold uppercase tracking-wider text-[#1E1B18]/65 mb-1">Destino de envío en Colombia:</label>
+                  <select value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-[#1E1B18]/20 text-xs font-bold">
+                    {COLOMBIA_SHIPPING_ZONES.map((z) => <option key={z.department} value={z.department}>{z.department} ({z.eta})</option>)}
+                  </select>
+                </div>
+                {appliedCoupon ? (
+                  <div className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-[#008471]/15 text-xs font-bold text-[#008471]">
+                    <span>Cupón {appliedCoupon.code} (-{appliedCoupon.percent}%)</span>
+                    <button onClick={removeCoupon} className="underline">Quitar</button>
+                  </div>
+                ) : (
+                  <div className="flex gap-2">
+                    <input type="text" value={couponInput} onChange={(e) => setCouponInput(e.target.value)} placeholder="Código promo (ej: SASSI10)" className="flex-1 px-3 py-2 rounded-xl border border-[#1E1B18]/20 text-xs" />
+                    <button onClick={handleApplyCoupon} className="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#1E1B18] text-white">Aplicar</button>
+                  </div>
+                )}
+                <div className="space-y-1.5 text-xs">
+                  <div className="flex justify-between"><span className="text-[#1E1B18]/70">Subtotal</span><span className="font-bold">{formatCOP(subtotal)}</span></div>
+                  {discountAmount > 0 && <div className="flex justify-between text-[#008471] font-bold"><span>Descuento ({appliedCoupon.code})</span><span>-{formatCOP(discountAmount)}</span></div>}
+                  <div className="flex justify-between"><span className="text-[#1E1B18]/70">Envío ({currentZone.eta})</span><span className="font-bold">{shippingCost === 0 ? 'GRATIS' : formatCOP(shippingCost)}</span></div>
+                  <div className="flex justify-between text-base font-extrabold pt-2 border-t border-[#1E1B18]/10"><span>Total Estimado</span><span>{formatCOP(orderTotal)}</span></div>
+                </div>
+                <button onClick={onProceedCheckout} className="w-full py-4 rounded-full font-extrabold text-sm uppercase tracking-wider glossy-pill flex items-center justify-center gap-2" style={{ backgroundColor: PALETTE.saffron, color: PALETTE.charcoal }}>
+                  <span>Finalizar Compra</span>
+                  <Icon name="arrowRight" className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    function CheckoutView({ enrichedCart, subtotal, discountAmount, appliedCoupon, selectedDepartment, setSelectedDepartment, shippingCost, currentZone, orderTotal, storeConfig, onOrderCreated, navigateTo }) {
+      const [step, setStep] = useState(1);
+      const [buyer, setBuyer] = useState({ fullName: '', documentId: '', email: '', phone: '', city: '', address: '', paymentMethod: 'PSE / Transferencia Bancaria Colombia' });
+      const [errors, setErrors] = useState({});
+      const [confirmedOrder, setConfirmedOrder] = useState(null);
+
+      if (enrichedCart.length === 0 && !confirmedOrder) {
+        return (
+          <div className="py-20 px-4 text-center max-w-lg mx-auto space-y-4">
+            <span className="text-[#F29CC3] inline-block"><Icon name="bag" className="w-12 h-12" /></span>
+            <h2 className="font-sassi-display text-3xl font-bold">Tu bolsa está vacía</h2>
+            <button onClick={() => navigateTo('HOME')} className="px-6 py-3 rounded-full text-xs font-extrabold uppercase bg-[#F4D242]">Volver a la tienda</button>
+          </div>
+        );
+      }
+
+      const validateStep2 = () => {
+        const nextErrors = {};
+        if (!buyer.fullName.trim()) nextErrors.fullName = 'Ingresa tu nombre completo';
+        if (!buyer.documentId.trim()) nextErrors.documentId = 'Ingresa tu cédula o documento';
+        if (!buyer.email.includes('@')) nextErrors.email = 'Ingresa un correo válido';
+        if (!buyer.phone.trim()) nextErrors.phone = 'Ingresa tu teléfono celular';
+        if (!buyer.city.trim()) nextErrors.city = 'Ingresa tu ciudad o municipio';
+        if (!buyer.address.trim()) nextErrors.address = 'Ingresa tu dirección completa';
+        setErrors(nextErrors);
+        return Object.keys(nextErrors).length === 0;
+      };
+
+      const handleConfirmOrder = () => {
+        const orderNumber = `SASSI-${Date.now().toString().slice(-6)}`;
+        const newOrder = {
+          orderNumber,
+          createdAt: new Date().toLocaleString('es-CO'),
+          buyer: { ...buyer, department: selectedDepartment },
+          items: enrichedCart.map((i) => ({ productId: i.productId, variantId: i.variantId, name: i.product.name, variantLabel: i.variant.label, shade: i.shade, quantity: i.quantity, unitPrice: i.variant.price, lineTotal: i.lineTotal })),
+          subtotal, discountAmount, couponCode: appliedCoupon?.code || null, shippingCost, total: orderTotal,
+          paymentStatus: storeConfig.paymentGatewayConnected ? 'Confirmado por pasarela' : 'Pendiente de enlace con pasarela de pagos Colombia (Orden registrada)'
+        };
+        onOrderCreated(newOrder);
+        setConfirmedOrder(newOrder);
+        setStep(4);
+      };
+
+      return (
+        <div className="py-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 mb-10">
+            {[{ num: 1, label: '1. Resumen' }, { num: 2, label: '2. Datos y Envío Colombia' }, { num: 3, label: '3. Medio de Pago' }, { num: 4, label: '4. Confirmación' }].map((s) => (
+              <div key={s.num} className={`px-4 py-2 rounded-full text-xs font-extrabold transition ${step === s.num ? 'bg-[#1E1B18] text-white' : step > s.num ? 'bg-[#008471] text-white' : 'bg-white border border-[#1E1B18]/15 text-[#1E1B18]/60'}`}>
+                {s.label}
+              </div>
+            ))}
+          </div>
+
+          {step === 4 && confirmedOrder ? (
+            <div className="max-w-2xl mx-auto bg-white rounded-[2.5rem] p-8 sm:p-12 glossy-card text-center space-y-6">
+              <div className="w-16 h-16 rounded-full mx-auto flex items-center justify-center" style={{ backgroundColor: PALETTE.saffron }}>
+                <Icon name="check" className="w-9 h-9 text-[#1E1B18]" />
+              </div>
+              <span className="text-xs font-extrabold uppercase tracking-widest px-4 py-1.5 rounded-full bg-[#D1CAEA]">ORDEN REGISTRADA · #{confirmedOrder.orderNumber}</span>
+              <h1 className="font-sassi-display text-3xl sm:text-4xl font-bold">¡Gracias por tu pedido, {confirmedOrder.buyer.fullName}!</h1>
+              <div className="p-4 rounded-2xl bg-[#FFF4EE] border border-[#C45F3F]/35 text-left flex items-start gap-3">
+                <span className="text-[#C45F3F] shrink-0 mt-0.5"><Icon name="alert" className="w-5 h-5" /></span>
+                <div className="text-xs text-[#1E1B18]/85 space-y-1">
+                  <p className="font-extrabold text-[#C45F3F]">Estado de Pasarela de Pagos ({storeConfig.paymentGatewayName}):</p>
+                  <p>Tu número de orden <strong>#{confirmedOrder.orderNumber}</strong> quedó registrado en el sistema y en el Panel Admin. Dado que las credenciales productivas de la pasarela aún no están conectadas en el frontend, no se ha realizado ningún cobro real.</p>
+                </div>
+              </div>
+              <button onClick={() => navigateTo('HOME')} className="px-8 py-4 rounded-full font-extrabold text-sm uppercase tracking-wider glossy-pill" style={{ backgroundColor: PALETTE.saffron, color: PALETTE.charcoal }}>Seguir explorando SASSI World</button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <div className="lg:col-span-7 bg-white rounded-[2.25rem] p-6 sm:p-9 glossy-card space-y-6">
+                {step === 1 && (
+                  <div className="space-y-5">
+                    <h2 className="font-sassi-display text-2xl font-bold">Paso 1: Verifica tus productos SASSI</h2>
+                    <div className="divide-y divide-[#1E1B18]/10">
+                      {enrichedCart.map((item) => (
+                        <div key={item.cartKey} className="py-3.5 flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-3">
+                            <GlossyProductRender {...item.product.visual} className="w-14 h-14 shrink-0" />
+                            <div>
+                              <p className="font-bold text-sm">{item.product.name}</p>
+                              <p className="text-xs text-[#1E1B18]/65">{item.variant.label} · Cant: {item.quantity}</p>
+                            </div>
+                          </div>
+                          <span className="font-extrabold text-sm">{formatCOP(item.lineTotal)}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <button onClick={() => setStep(2)} className="w-full py-4 rounded-full font-extrabold text-sm uppercase tracking-wider glossy-pill" style={{ backgroundColor: PALETTE.saffron, color: PALETTE.charcoal }}>Continuar a datos de entrega →</button>
+                  </div>
+                )}
+
+                {step === 2 && (
+                  <div className="space-y-4">
+                    <h2 className="font-sassi-display text-2xl font-bold">Paso 2: Datos Personales y Envío en Colombia</h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-extrabold mb-1">Nombre completo *</label>
+                        <input type="text" value={buyer.fullName} onChange={(e) => setBuyer({ ...buyer, fullName: e.target.value })} className="w-full px-4 py-2.5 rounded-xl border border-[#1E1B18]/20 text-sm" />
+                        {errors.fullName && <p className="text-xs text-[#C45F3F] mt-1">{errors.fullName}</p>}
+                      </div>
+                      <div>
+                        <label className="block text-xs font-extrabold mb-1">Cédula / Documento *</label>
+                        <input type="text" value={buyer.documentId} onChange={(e) => setBuyer({ ...buyer, documentId: e.target.value })} className="w-full px-4 py-2.5 rounded-xl border border-[#1E1B18]/20 text-sm" />
+                        {errors.documentId && <p className="text-xs text-[#C45F3F] mt-1">{errors.documentId}</p>}
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-extrabold mb-1">Correo electrónico *</label>
+                        <input type="email" value={buyer.email} onChange={(e) => setBuyer({ ...buyer, email: e.target.value })} className="w-full px-4 py-2.5 rounded-xl border border-[#1E1B18]/20 text-sm" />
+                        {errors.email && <p className="text-xs text-[#C45F3F] mt-1">{errors.email}</p>}
+                      </div>
+                      <div>
+                        <label className="block text-xs font-extrabold mb-1">Teléfono celular *</label>
+                        <input type="tel" value={buyer.phone} onChange={(e) => setBuyer({ ...buyer, phone: e.target.value })} className="w-full px-4 py-2.5 rounded-xl border border-[#1E1B18]/20 text-sm" />
+                        {errors.phone && <p className="text-xs text-[#C45F3F] mt-1">{errors.phone}</p>}
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-extrabold mb-1">Departamento *</label>
+                        <select value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="w-full px-4 py-2.5 rounded-xl border border-[#1E1B18]/20 text-sm font-semibold">
+                          {COLOMBIA_SHIPPING_ZONES.map((z) => <option key={z.department} value={z.department}>{z.department}</option>)}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-extrabold mb-1">Ciudad / Municipio *</label>
+                        <input type="text" value={buyer.city} onChange={(e) => setBuyer({ ...buyer, city: e.target.value })} className="w-full px-4 py-2.5 rounded-xl border border-[#1E1B18]/20 text-sm" />
+                        {errors.city && <p className="text-xs text-[#C45F3F] mt-1">{errors.city}</p>}
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-extrabold mb-1">Dirección de entrega *</label>
+                      <input type="text" value={buyer.address} onChange={(e) => setBuyer({ ...buyer, address: e.target.value })} className="w-full px-4 py-2.5 rounded-xl border border-[#1E1B18]/20 text-sm" />
+                      {errors.address && <p className="text-xs text-[#C45F3F] mt-1">{errors.address}</p>}
+                    </div>
+                    <div className="flex gap-3 pt-2">
+                      <button onClick={() => setStep(1)} className="px-6 py-3.5 rounded-full text-xs font-extrabold border border-[#1E1B18]/25">← Volver</button>
+                      <button onClick={() => { if (validateStep2()) setStep(3); }} className="flex-1 py-3.5 rounded-full font-extrabold text-sm uppercase tracking-wider glossy-pill" style={{ backgroundColor: PALETTE.saffron, color: PALETTE.charcoal }}>Continuar a Medio de Pago →</button>
+                    </div>
+                  </div>
+                )}
+
+                {step === 3 && (
+                  <div className="space-y-5">
+                    <h2 className="font-sassi-display text-2xl font-bold">Paso 3: Medio de Pago (Colombia)</h2>
+                    <div className="space-y-2.5">
+                      {['PSE / Transferencia Bancaria Colombia', 'Tarjeta de Crédito o Débito (Visa / Mastercard / Amex)', 'Nequi / Daviplata', 'Pago Contra Entrega (Sujeto a cobertura)'].map((method) => (
+                        <label key={method} className={`flex items-center gap-3 p-4 rounded-2xl border-2 cursor-pointer transition ${buyer.paymentMethod === method ? 'border-[#1E1B18] bg-[#F4D242]/30' : 'border-[#1E1B18]/15'}`}>
+                          <input type="radio" name="paymentMethod" checked={buyer.paymentMethod === method} onChange={() => setBuyer({ ...buyer, paymentMethod: method })} />
+                          <Icon name="card" className="w-4 h-4 text-[#008471]" />
+                          <span className="text-xs sm:text-sm font-bold">{method}</span>
+                        </label>
+                      ))}
+                    </div>
+                    <div className="flex gap-3">
+                      <button onClick={() => setStep(2)} className="px-6 py-3.5 rounded-full text-xs font-extrabold border border-[#1E1B18]/25">← Volver</button>
+                      <button onClick={handleConfirmOrder} className="flex-1 py-4 rounded-full font-extrabold text-sm uppercase tracking-wider glossy-pill" style={{ backgroundColor: PALETTE.deepSea, color: PALETTE.cream }}>Confirmar Pedido · {formatCOP(orderTotal)}</button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="lg:col-span-5 bg-white rounded-[2.25rem] p-6 sm:p-8 glossy-card space-y-4">
+                <h3 className="font-sassi-display text-xl font-bold">Resumen de tu Orden</h3>
+                <div className="space-y-2 text-xs">
+                  <div className="flex justify-between"><span className="text-[#1E1B18]/70">Productos ({enrichedCart.length})</span><span className="font-bold">{formatCOP(subtotal)}</span></div>
+                  {discountAmount > 0 && <div className="flex justify-between text-[#008471] font-bold"><span>Descuento aplicado</span><span>-{formatCOP(discountAmount)}</span></div>}
+                  <div className="flex justify-between"><span className="text-[#1E1B18]/70">Envío a {selectedDepartment}</span><span className="font-bold">{shippingCost === 0 ? 'GRATIS' : formatCOP(shippingCost)}</span></div>
+                  <div className="flex justify-between text-lg font-extrabold pt-3 border-t border-[#1E1B18]/10"><span>Total a pagar</span><span>{formatCOP(orderTotal)}</span></div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function AdminPanelView({ products, setProducts, storeConfig, setStoreConfig, orders, showToast }) {
+      const [adminTab, setAdminTab] = useState('products');
+      const updateProductField = (productId, field, value) => setProducts((prev) => prev.map((p) => (p.id === productId ? { ...p, [field]: value } : p)));
+      const updateVariantField = (productId, variantId, field, value) => {
+        setProducts((prev) => prev.map((p) => (p.id !== productId ? p : { ...p, variants: p.variants.map((v) => (v.id === variantId ? { ...v, [field]: Number(value) || 0 } : v)) })));
+      };
+
+      return (
+        <div className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span className="text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-[#F4D242]">GESTIÓN DE TIENDA SASSI</span>
+              <h1 className="font-sassi-display text-3xl sm:text-4xl font-bold mt-2">Panel Administrativo SASSI</h1>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {[{ id: 'products', label: `Catálogo e Inventario (${products.length})` }, { id: 'config', label: 'Logotipo, Contacto y Envío' }, { id: 'orders', label: `Pedidos (${orders.length})` }].map((tab) => (
+                <button key={tab.id} onClick={() => setAdminTab(tab.id)} className={`px-4 py-2.5 rounded-full text-xs font-extrabold transition ${adminTab === tab.id ? 'bg-[#1E1B18] text-white' : 'bg-white border border-[#1E1B18]/15'}`}>
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {adminTab === 'products' && (
+            <div className="space-y-4">
+              {products.map((prod) => (
+                <div key={prod.id} className="bg-white rounded-3xl p-5 sm:p-6 glossy-card flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                  <div className="flex items-center gap-4">
+                    <GlossyProductRender {...prod.visual} className="w-16 h-16 shrink-0" />
+                    <div className="space-y-1">
+                      <span className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-[#D1CAEA]">SASSI {prod.category} · {prod.subcategory}</span>
+                      <input type="text" value={prod.name} onChange={(e) => updateProductField(prod.id, 'name', e.target.value)} className="block font-bold text-base border-b border-dashed border-[#1E1B18]/30 focus:outline-none" />
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-3">
+                    {prod.variants.map((v) => (
+                      <div key={v.id} className="p-3 rounded-2xl bg-[#FFFBF5] border border-[#1E1B18]/15 text-xs space-y-1.5">
+                        <p className="font-bold">{v.label}</p>
+                        <div className="flex items-center gap-2">
+                          <label>Precio COP:<input type="number" value={v.price} onChange={(e) => updateVariantField(prod.id, v.id, 'price', e.target.value)} className="ml-1 w-24 px-2 py-1 rounded-lg border border-[#1E1B18]/20 font-bold" /></label>
+                          <label>Stock:<input type="number" value={v.stock} onChange={(e) => updateVariantField(prod.id, v.id, 'stock', e.target.value)} className="ml-1 w-16 px-2 py-1 rounded-lg border border-[#1E1B18]/20 font-bold" /></label>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {adminTab === 'config' && (
+            <div className="bg-white rounded-[2rem] p-6 sm:p-8 glossy-card max-w-2xl space-y-5">
+              <h2 className="font-sassi-display text-2xl font-bold">Configuración General, Logotipo y Contacto Oficial</h2>
+              <div className="p-4 rounded-2xl border border-[#1E1B18]/15 space-y-3" style={{ backgroundColor: `${PALETTE.illusion}25` }}>
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-extrabold uppercase tracking-wider">Logotipo Oficial SASSI (Header & Footer)</p>
+                    <p className="text-xs text-[#1E1B18]/75 mt-0.5">Sube aquí tu archivo PNG/JPG/SVG local para reemplazarlo al instante.</p>
+                  </div>
+                  <SassiLogo size="sm" showTagline={true} customLogoUrl={storeConfig.customLogoUrl} />
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="px-4 py-2 rounded-full text-xs font-extrabold bg-[#1E1B18] text-white cursor-pointer">
+                    Subir imagen de logotipo (PNG/JPG/SVG)
+                    <input type="file" accept="image/*" className="hidden" onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = () => { setStoreConfig({ ...storeConfig, customLogoUrl: reader.result }); showToast('Logotipo personalizado actualizado.'); };
+                      reader.readAsDataURL(file);
+                    }} />
+                  </label>
+                  {storeConfig.customLogoUrl && (
+                    <button type="button" onClick={() => { setStoreConfig({ ...storeConfig, customLogoUrl: null }); showToast('Emblema predeterminado restaurado.'); }} className="px-4 py-2 rounded-full text-xs font-extrabold border border-[#1E1B18]/20 bg-white">
+                      Usar emblema glossy predeterminado
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-extrabold mb-1">Barra superior de anuncios</label>
+                <input type="text" value={storeConfig.topBannerText} onChange={(e) => setStoreConfig({ ...storeConfig, topBannerText: e.target.value })} className="w-full px-4 py-2.5 rounded-xl border border-[#1E1B18]/20 text-sm" />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-extrabold mb-1">Número WhatsApp Oficial</label>
+                  <input type="text" value={storeConfig.whatsappNumber} placeholder="Ej: 573001234567" onChange={(e) => setStoreConfig({ ...storeConfig, whatsappNumber: e.target.value })} className="w-full px-4 py-2.5 rounded-xl border border-[#1E1B18]/20 text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-extrabold mb-1">Correo Oficial</label>
+                  <input type="email" value={storeConfig.email} placeholder="hola@tudominio.com" onChange={(e) => setStoreConfig({ ...storeConfig, email: e.target.value })} className="w-full px-4 py-2.5 rounded-xl border border-[#1E1B18]/20 text-sm" />
+                </div>
+              </div>
+              <button onClick={() => showToast('Configuración guardada correctamente.')} className="px-6 py-3 rounded-full text-xs font-extrabold uppercase bg-[#008471] text-white">Guardar configuración</button>
+            </div>
+          )}
+
+          {adminTab === 'orders' && (
+            <div className="bg-white rounded-[2rem] p-6 sm:p-8 glossy-card">
+              <h2 className="font-sassi-display text-2xl font-bold mb-4">Pedidos Registrados</h2>
+              {orders.length === 0 ? (
+                <p className="text-sm text-[#1E1B18]/70">Aún no se han generado pedidos en esta sesión.</p>
+              ) : (
+                <div className="space-y-4">
+                  {orders.map((ord) => (
+                    <div key={ord.orderNumber} className="p-4 rounded-2xl bg-[#FFFBF5] border border-[#1E1B18]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                      <div>
+                        <span className="font-extrabold text-sm">#{ord.orderNumber}</span> · {ord.createdAt}
+                        <p className="mt-1">Cliente: <strong>{ord.buyer.fullName}</strong> ({ord.buyer.city}, {ord.buyer.department})</p>
+                      </div>
+                      <span className="font-extrabold text-base">{formatCOP(ord.total)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function AccountModal({ onClose, customerUser, setCustomerUser, orders, showToast }) {
+      const [name, setName] = useState('');
+      const [email, setEmail] = useState('');
+      const handleLogin = (e) => {
+        e.preventDefault();
+        if (!email.includes('@')) return;
+        setCustomerUser({ name: name || email.split('@')[0], email });
+        showToast('Sesión iniciada en tu perfil SASSI.');
+      };
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-black/45" onClick={onClose} />
+          <div className="relative bg-white rounded-[2.25rem] p-6 sm:p-8 max-w-md w-full glossy-card space-y-5">
+            <div className="flex items-center justify-between">
+              <h3 className="font-sassi-display text-2xl font-bold">Mi Cuenta SASSI</h3>
+              <button onClick={onClose} className="p-2 rounded-full bg-[#FFFBF5]"><Icon name="x" className="w-5 h-5" /></button>
+            </div>
+            {customerUser ? (
+              <div className="space-y-4">
+                <div className="p-4 rounded-2xl bg-[#F29CC3]/25">
+                  <p className="font-bold text-base">¡Hola, {customerUser.name}!</p>
+                  <p className="text-xs text-[#1E1B18]/75">{customerUser.email}</p>
+                </div>
+                <p className="text-xs font-bold">Órdenes en este dispositivo: {orders.length}</p>
+                <button onClick={() => { setCustomerUser(null); showToast('Sesión cerrada.', 'info'); }} className="w-full py-3 rounded-full text-xs font-extrabold border border-[#1E1B18]/20">Cerrar sesión</button>
+              </div>
+            ) : (
+              <form onSubmit={handleLogin} className="space-y-3">
+                <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Tu nombre" className="w-full px-4 py-2.5 rounded-xl border border-[#1E1B18]/20 text-sm" />
+                <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@correo.com" className="w-full px-4 py-2.5 rounded-xl border border-[#1E1B18]/20 text-sm" />
+                <button type="submit" className="w-full py-3.5 rounded-full font-extrabold text-xs uppercase tracking-wider glossy-pill" style={{ backgroundColor: PALETTE.saffron, color: PALETTE.charcoal }}>Ingresar a SASSI World</button>
+              </form>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    function LegalModal({ policyKey, onClose }) {
+      const policies = {
+        privacy: { title: 'Política de Privacidad y Tratamiento de Datos', body: 'SASSI protege los datos personales de sus clientes conforme a la Ley 1581 de 2012 de Colombia.' },
+        terms: { title: 'Términos y Condiciones', body: 'El uso de la tienda online SASSI se rige por la legislación comercial colombiana. Los precios se expresan en Pesos Colombianos (COP).' },
+        returns: { title: 'Política de Cambios y Devoluciones', body: 'Por razones de higiene cosmética, los productos solo tienen cambio en empaque original sellado o por defectos de fábrica dentro de los 5 días hábiles posteriores a la entrega (Ley 1480 de 2011).' },
+        shipping: { title: 'Políticas de Envío y Pagos en Colombia', body: 'Los envíos nacionales en Colombia tienen tiempos estimados de 1 a 6 días hábiles según el departamento de destino.' }
+      };
+      const item = policies[policyKey] || policies.privacy;
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-black/45" onClick={onClose} />
+          <div className="relative bg-white rounded-[2.25rem] p-6 sm:p-8 max-w-lg w-full glossy-card space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-sassi-display text-xl sm:text-2xl font-bold">{item.title}</h3>
+              <button onClick={onClose} className="p-2 rounded-full bg-[#FFFBF5]"><Icon name="x" className="w-5 h-5" /></button>
+            </div>
+            <p className="text-sm text-[#1E1B18]/85 leading-relaxed">{item.body}</p>
+            <button onClick={onClose} className="px-6 py-2.5 rounded-full text-xs font-extrabold uppercase bg-[#1E1B18] text-white">Entendido</button>
+          </div>
+        </div>
+      );
+    }
+
+    function Footer({ navigateTo, storeConfig, openLegalModal }) {
+      return (
+        <footer className="pt-16 pb-10 px-4 sm:px-6 lg:px-8 border-t border-[#1E1B18]/10" style={{ backgroundColor: PALETTE.charcoal, color: PALETTE.cream }}>
+          <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/15">
+            <div className="space-y-4">
+              <SassiLogo size="md" showTagline={true} customLogoUrl={storeConfig.customLogoUrl} onClick={() => navigateTo('HOME')} />
+              <p className="text-xs sm:text-sm text-white/80 leading-relaxed">SASSI WORLD: A colorful beauty experience. Celebramos la autenticidad, el color y el autocuidado sin reglas.</p>
+            </div>
+            <div>
+              <h4 className="font-extrabold text-xs uppercase tracking-widest text-[#F4D242] mb-4">Categorías SASSI</h4>
+              <ul className="space-y-2.5 text-sm text-white/85">
+                <li><button onClick={() => navigateTo('CATEGORY', 'SKIN')} className="hover:text-[#F29CC3]">SASSI SKIN · Cuidado facial</button></li>
+                <li><button onClick={() => navigateTo('CATEGORY', 'HAIR')} className="hover:text-[#F4D242]">SASSI HAIR · Cuidado capilar</button></li>
+                <li><button onClick={() => navigateTo('CATEGORY', 'MAKEUP')} className="hover:text-[#80B0E8]">SASSI MAKEUP · Maquillaje</button></li>
+                <li><button onClick={() => navigateTo('CATEGORY', 'ACCESSORIES')} className="hover:text-[#D6D35F]">SASSI ACCESSORIES · Accesorios</button></li>
+                <li><button onClick={() => navigateTo('BRAND')} className="hover:text-white">Nuestra Marca</button></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-extrabold text-xs uppercase tracking-widest text-[#F29CC3] mb-4">Ayuda y Políticas</h4>
+              <ul className="space-y-2.5 text-sm text-white/85">
+                <li><button onClick={() => navigateTo('CONTACT')} className="hover:underline">Contacto y Preguntas Frecuentes</button></li>
+                <li><button onClick={() => openLegalModal('privacy')} className="hover:underline">Política de Privacidad</button></li>
+                <li><button onClick={() => openLegalModal('terms')} className="hover:underline">Términos y Condiciones</button></li>
+                <li><button onClick={() => openLegalModal('returns')} className="hover:underline">Política de Cambios y Devoluciones</button></li>
+                <li><button onClick={() => openLegalModal('shipping')} className="hover:underline">Políticas de Envío y Pagos</button></li>
+              </ul>
+            </div>
+            <div className="space-y-3 text-sm text-white/85">
+              <h4 className="font-extrabold text-xs uppercase tracking-widest text-[#80B0E8] mb-4">Contacto Oficial</h4>
+              <p className="text-xs">WhatsApp: {storeConfig.whatsappNumber || 'Configurable en Admin'}</p>
+              <p className="text-xs">Correo: {storeConfig.email || 'Configurable en Admin'}</p>
+              <p className="text-xs">Instagram: {storeConfig.instagramHandle || 'Configurable en Admin'}</p>
+              <p className="text-xs">TikTok: {storeConfig.tiktokHandle || 'Configurable en Admin'}</p>
+              <div className="pt-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] px-3 py-1 rounded-full bg-white/10 text-[#F4D242]">
+                  <Icon name="shield" className="w-3.5 h-3.5" />
+                  <span>Pagos preparados para Colombia</span>
+                </span>
+              </div>
+            </div>
+          </div>
+          <div className="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/60">
+            <p>© {new Date().getFullYear()} SASSI · Beauty with attitude. Todos los derechos reservados.</p>
+            <p>SASSI WORLD: A Colorful Beauty Experience</p>
+          </div>
+        </footer>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
